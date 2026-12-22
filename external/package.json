@@ -1,0 +1,34 @@
+{
+  "name": "dfcp-testing-external-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "External runner for the Dynamic FCP Automated Testing Framework: Jest unit/integration tests on the real planner bundle, Playwright E2E, and a CLI client for the sd_dfcpt RESTlet controller.",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "test:health": "node run-tests.js health",
+    "test:all": "node run-tests.js runAll",
+    "test:smoke": "node run-tests.js runSmokeTests",
+    "test:unit": "jest --selectProjects unit",
+    "test:integration": "jest --selectProjects integration",
+    "test:regression": "node run-tests.js runRegression",
+    "test:optimizer": "jest --selectProjects integration -t \"FCP-OPT-\"",
+    "test:capacity": "jest --selectProjects integration -t \"FCP-(BKH|CAP)-\"",
+    "test:calendar": "jest -t \"FCP-CAL\"",
+    "test:planning": "jest -t \"FCP-(CHG|DND|DEPC)-\"",
+    "test:e2e": "playwright test",
+    "test:performance": "jest --selectProjects integration -t \"FCP-PERF-\" && node run-tests.js runPerformance --allow-unconfigured",
+    "test:failed": "node run-tests.js runFailedTests",
+    "test:report": "node run-tests.js report",
+    "test:publish": "node run-tests.js registerExternalResults",
+    "test:local": "jest",
+    "test:runlocal": "jest integration/server",
+    "catalog": "node scripts/generate-catalog-data.js",
+    "catalog:check": "node scripts/generate-catalog-data.js --check"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "jest": "^29.7.0"
+  }
+}

@@ -1,0 +1,182 @@
+name: FCP Testing Framework
+
+# Branch model (taken from DynamicFCPv2): `main` plus short-lived feature
+# branches (NIP-*, bug/merge branches) merged through pull requests. There is
+# no sandbox/hotfix branch convention, so:
+#   - pull requests (any branch -> main): static checks, unit tests, local
+#     integration tests on the real FCP bundle. NO NetSuite secrets.
+#   - push to main: the same, plus reports as artifacts.
+#   - workflow_dispatch: optional run against the authorized NetSuite Sandbox,
+#     in the protected `netsuite-sandbox` environment (required reviewers).
+# Nothing in this workflow deploys to any NetSuite account.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      fcp_ref:
+        description: DynamicFCPv2 ref (branch, tag or SHA) to test
+        default: main
+        required: true
+      netsuite_action:
+        description: RESTlet run to start in the Sandbox (none = local tests only)
+        type: choice
+        default: none
+        options: [none, runSmokeTests, runRegression, runDataIntegrity, runAll]
+      fail_on:
+        description: Priorities that fail the pipeline (comma separated, empty = any failure)
+        default: CRITICAL,HIGH
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fcp-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: '22'
+  # Priorities that fail the local integration gate. The planner findings
+  # (FCP-OPT-004, FCP-OPT-012, FCP-BKH-004, FCP-DND-002) stay visible in the
+  # reports; raise or lower this list deliberately, never by editing tests.
+  FAIL_ON: ${{ github.event.inputs.fail_on || 'CRITICAL,HIGH' }}
+
+jobs:
+  local:
+    name: Static checks, unit and local integration tests
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    steps:
+      - name: Check out the testing framework
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # The FCP source is read-only input for the tests. The token is a
+      # read-only (contents:read) fine-grained token for DynamicFCPv2. It is not
+      # available to pull requests from forks, which then fail here instead of
+      # running with a different source.
+      - name: Check out Dynamic FCP (system under test)
+        uses: actions/checkout@v4
+        with:
+          repository: SuiteDynamics/DynamicFCPv2
+          ref: ${{ github.event.inputs.fcp_ref || 'main' }}
+          token: ${{ secrets.FCP_REPO_READ_TOKEN }}
+          path: fcp-src
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: external/package-lock.json
+
+      - name: Install runner dependencies
+        working-directory: external
+        run: npm ci
+
+      - name: Static validation (syntax, AMD, entry points, forbidden APIs, SDF XML, secrets)
+        working-directory: external
+        run: node scripts/static-check.js
+
+      - name: Catalog data and docs are up to date
+        working-directory: external
+        env:
+          FCP_SOURCE_DIR: ../fcp-src
+        run: npm run catalog:check
+
+      - name: Framework unit tests
+        working-directory: external
+        env:
+          FCP_SOURCE_DIR: ../fcp-src
+        run: npx jest --selectProjects unit --ci
+
+      - name: Integration tests on the real FCP planner bundle and server libraries
+        id: integration
+        working-directory: external
+        env:
+          FCP_SOURCE_DIR: ../fcp-src
+          PERF_SIZES: '10,100,500,1000'
+        # Failures are evaluated by the priority gate below, which reads the results.
+        run: npx jest --selectProjects integration --ci || echo "jest_failed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build JSON / HTML / JUnit reports
+        if: always()
+        working-directory: external
+        env:
+          FCP_SOURCE_DIR: ../fcp-src
+        run: node run-tests.js report || true
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcp-test-reports-local
+          path: |
+            external/reports/
+          retention-days: 30
+
+      - name: Priority gate
+        working-directory: external
+        env:
+          FCP_SOURCE_DIR: ../fcp-src
+        run: |
+          node run-tests.js report --fail-on "$FAIL_ON"
+
+  netsuite-sandbox:
+    name: NetSuite Sandbox run (manual)
+    needs: local
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.netsuite_action != 'none'
+    runs-on: ubuntu-latest
+    # Protected environment: required reviewers + environment-scoped secrets.
+    # Pull requests never reach this job.
+    environment: netsuite-sandbox
+    env:
+      NS_ACCOUNT_ID: ${{ secrets.NS_ACCOUNT_ID }}
+      NS_SCRIPT_ID: customscript_sd_dfcpt_rl_controller
+      NS_DEPLOY_ID: customdeploy_sd_dfcpt_rl_controller
+      NS_AUTH: tba
+      NS_CONSUMER_KEY: ${{ secrets.NS_CONSUMER_KEY }}
+      NS_CONSUMER_SECRET: ${{ secrets.NS_CONSUMER_SECRET }}
+      NS_TOKEN_ID: ${{ secrets.NS_TOKEN_ID }}
+      NS_TOKEN_SECRET: ${{ secrets.NS_TOKEN_SECRET }}
+      NS_ALLOW_PRODUCTION: 'false'
+      FCP_SOURCE_DIR: ../fcp-src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SuiteDynamics/DynamicFCPv2
+          ref: ${{ github.event.inputs.fcp_ref }}
+          token: ${{ secrets.FCP_REPO_READ_TOKEN }}
+          path: fcp-src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: external/package-lock.json
+      - name: Install runner dependencies
+        working-directory: external
+        run: npm ci
+      - name: Local external tests (results are published to the Sandbox execution)
+        working-directory: external
+        run: npx jest --selectProjects integration --ci || true
+      - name: Health check
+        working-directory: external
+        run: node run-tests.js health
+      - name: Run ${{ github.event.inputs.netsuite_action }} (READ_ONLY) and publish external results
+        working-directory: external
+        run: node run-tests.js ${{ github.event.inputs.netsuite_action }} --mode READ_ONLY --include-external --publish --fail-on "$FAIL_ON" --max-wait-ms 3000000
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcp-test-reports-sandbox
+          path: external/reports/
+          retention-days: 30

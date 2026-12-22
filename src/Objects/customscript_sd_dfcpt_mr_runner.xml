@@ -1,0 +1,49 @@
+<mapreducescript scriptid="customscript_sd_dfcpt_mr_runner">
+  <description>Dynamic FCP testing framework: runs a queued test execution grouped by module (modules linked by test dependencies share one reduce), then continues or finalises.</description>
+  <isinactive>F</isinactive>
+  <name>SD | MR | DFCP Testing Runner</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyemails></notifyemails>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/SD_DynamicFCP_Testing/async/sd_dfcpt_mr_runner.js]</scriptfile>
+  <scriptcustomfields>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_mr_exec">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Internal id of the customrecord_sd_dfcpt_exec record to run. Set by the controller through N/task.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Execution record ID</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+  </scriptcustomfields>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_sd_dfcpt_mr_runner">
+      <buffersize>1</buffersize>
+      <concurrencylimit>1</concurrencylimit>
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <queueallstagesatonce>F</queueallstagesatonce>
+      <status>NOTSCHEDULED</status>
+      <title>SD | MR | DFCP Testing Runner</title>
+      <yieldaftermins>60</yieldaftermins>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_sd_dfcpt_mr_runner_2">
+      <buffersize>1</buffersize>
+      <concurrencylimit>1</concurrencylimit>
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <queueallstagesatonce>F</queueallstagesatonce>
+      <status>NOTSCHEDULED</status>
+      <title>SD | MR | DFCP Testing Runner 2</title>
+      <yieldaftermins>60</yieldaftermins>
+    </scriptdeployment>
+  </scriptdeployments>
+</mapreducescript>

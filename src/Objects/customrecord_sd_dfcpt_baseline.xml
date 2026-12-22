@@ -1,0 +1,120 @@
+<customrecordtype scriptid="customrecord_sd_dfcpt_baseline">
+  <accesstype>CUSTRECORDENTRYPERM</accesstype>
+  <allowattachments>F</allowattachments>
+  <allowinlinedeleting>F</allowinlinedeleting>
+  <allowinlinedetaching>F</allowinlinedetaching>
+  <allowinlineediting>F</allowinlineediting>
+  <allowmobileaccess>F</allowmobileaccess>
+  <allownumberingoverride>F</allownumberingoverride>
+  <allowquickadd>F</allowquickadd>
+  <allowquicksearch>F</allowquicksearch>
+  <allowuiaccess>T</allowuiaccess>
+  <description>Dynamic FCP testing framework: explicitly approved reference executions for regression comparison.</description>
+  <enabledle>T</enabledle>
+  <enablekeywords>F</enablekeywords>
+  <enablemailmerge>F</enablemailmerge>
+  <enablenametranslation>F</enablenametranslation>
+  <enablenumbering>F</enablenumbering>
+  <enableoptimisticlocking>T</enableoptimisticlocking>
+  <enablesystemnotes>F</enablesystemnotes>
+  <hierarchical>F</hierarchical>
+  <iconbuiltin>T</iconbuiltin>
+  <includeinsearchmenu>T</includeinsearchmenu>
+  <includename>T</includename>
+  <isinactive>F</isinactive>
+  <isordered>F</isordered>
+  <recordname>DFCP Test: Baseline</recordname>
+  <showcreationdate>T</showcreationdate>
+  <showcreationdateonlist>T</showcreationdateonlist>
+  <showid>T</showid>
+  <showlastmodified>T</showlastmodified>
+  <showlastmodifiedonlist>F</showlastmodifiedonlist>
+  <shownotes>F</shownotes>
+  <showowner>F</showowner>
+  <showownerallowchange>F</showownerallowchange>
+  <showowneronlist>F</showowneronlist>
+  <customrecordcustomfields>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_exec">
+      <accesslevel>2</accesslevel>
+      <description>Execution approved as baseline.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>SELECT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Execution</label>
+      <onparentdelete>SET_NULL</onparentdelete>
+      <searchlevel>2</searchlevel>
+      <selectrecordtype>[scriptid=customrecord_sd_dfcpt_exec]</selectrecordtype>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_exec_id">
+      <accesslevel>2</accesslevel>
+      <description>Execution id approved as baseline.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Execution ID</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_approver">
+      <accesslevel>2</accesslevel>
+      <description>Employee who approved the baseline.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>SELECT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Approved by</label>
+      <onparentdelete>SET_NULL</onparentdelete>
+      <searchlevel>2</searchlevel>
+      <selectrecordtype>-4</selectrecordtype>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_approved_on">
+      <accesslevel>2</accesslevel>
+      <description>Approval time.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>DATETIMETZ</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Approved on</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_note">
+      <accesslevel>2</accesslevel>
+      <description>Mandatory note sent with approveBaseline.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXTAREA</fieldtype>
+      <help>Why this execution was approved as the reference.</help>
+      <ismandatory>F</ismandatory>
+      <label>Approval note</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_snapshot">
+      <accesslevel>2</accesslevel>
+      <description>Status, duration and governance per test at approval time.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CLOBTEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Snapshot JSON</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_bl_active">
+      <accesslevel>2</accesslevel>
+      <description>Active baseline flag.</description>
+      <defaultchecked>F</defaultchecked>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Only one baseline is active; approving a new one deactivates the previous.</help>
+      <ismandatory>F</ismandatory>
+      <label>Active</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+  </customrecordcustomfields>
+</customrecordtype>

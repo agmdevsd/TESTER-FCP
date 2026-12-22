@@ -1,0 +1,217 @@
+<customrecordtype scriptid="customrecord_sd_dfcpt_exec">
+  <accesstype>CUSTRECORDENTRYPERM</accesstype>
+  <allowattachments>F</allowattachments>
+  <allowinlinedeleting>F</allowinlinedeleting>
+  <allowinlinedetaching>F</allowinlinedetaching>
+  <allowinlineediting>F</allowinlineediting>
+  <allowmobileaccess>F</allowmobileaccess>
+  <allownumberingoverride>F</allownumberingoverride>
+  <allowquickadd>F</allowquickadd>
+  <allowquicksearch>F</allowquicksearch>
+  <allowuiaccess>T</allowuiaccess>
+  <description>Dynamic FCP testing framework: one record per test execution. Technical data only.</description>
+  <enabledle>T</enabledle>
+  <enablekeywords>F</enablekeywords>
+  <enablemailmerge>F</enablemailmerge>
+  <enablenametranslation>F</enablenametranslation>
+  <enablenumbering>F</enablenumbering>
+  <enableoptimisticlocking>T</enableoptimisticlocking>
+  <enablesystemnotes>F</enablesystemnotes>
+  <hierarchical>F</hierarchical>
+  <iconbuiltin>T</iconbuiltin>
+  <includeinsearchmenu>T</includeinsearchmenu>
+  <includename>T</includename>
+  <isinactive>F</isinactive>
+  <isordered>F</isordered>
+  <recordname>DFCP Test: Execution</recordname>
+  <showcreationdate>T</showcreationdate>
+  <showcreationdateonlist>T</showcreationdateonlist>
+  <showid>T</showid>
+  <showlastmodified>T</showlastmodified>
+  <showlastmodifiedonlist>F</showlastmodifiedonlist>
+  <shownotes>F</shownotes>
+  <showowner>F</showowner>
+  <showownerallowchange>F</showownerallowchange>
+  <showowneronlist>F</showowneronlist>
+  <customrecordcustomfields>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_id">
+      <accesslevel>2</accesslevel>
+      <description>Unique execution id FCP-TEST-YYYYMMDD-HHMMSS-XXXX.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Execution ID</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_status">
+      <accesslevel>2</accesslevel>
+      <description>QUEUED, RUNNING, WAITING_EXTERNAL_RUNNER, COMPLETED, COMPLETED_WITH_FAILURES, FAILED, CANCEL_REQUESTED, CANCELLED or TIMEOUT.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Status</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_mode">
+      <accesslevel>2</accesslevel>
+      <description>READ_ONLY, SIMULATION, SANDBOX_WRITE or E2E.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Mode</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_env">
+      <accesslevel>2</accesslevel>
+      <description>Account environment from N/runtime.envType.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Environment</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_user">
+      <accesslevel>2</accesslevel>
+      <description>Employee who started the execution.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>SELECT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>User</label>
+      <onparentdelete>SET_NULL</onparentdelete>
+      <searchlevel>2</searchlevel>
+      <selectrecordtype>-4</selectrecordtype>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_role">
+      <accesslevel>2</accesslevel>
+      <description>Role id of the user who started the execution.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Role</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_started">
+      <accesslevel>2</accesslevel>
+      <description>Start of the execution.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>DATETIMETZ</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Started</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_finished">
+      <accesslevel>2</accesslevel>
+      <description>End of the execution (terminal status). Used by the retention purge.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>DATETIMETZ</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Finished</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_fw_version">
+      <accesslevel>2</accesslevel>
+      <description>Version of the testing framework.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Framework version</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_commit">
+      <accesslevel>2</accesslevel>
+      <description>Git commit of the project under test, when the caller sends it.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Commit</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_request">
+      <accesslevel>2</accesslevel>
+      <description>Validated request parameters (no credentials).</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CLOBTEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Request JSON</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_plan">
+      <accesslevel>2</accesslevel>
+      <description>Execution plan, configuration snapshot and checkpoint (completed test ids).</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CLOBTEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Plan JSON</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_summary">
+      <accesslevel>2</accesslevel>
+      <description>Final summary, per-module results and performance.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CLOBTEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Summary JSON</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_cancel">
+      <accesslevel>2</accesslevel>
+      <description>Cooperative cancellation flag.</description>
+      <defaultchecked>F</defaultchecked>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Set by cancelExecution. The worker stops before its next test.</help>
+      <ismandatory>F</ismandatory>
+      <label>Cancel requested</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_task">
+      <accesslevel>2</accesslevel>
+      <description>N/task id of the asynchronous worker.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Task ID</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+    <customrecordcustomfield scriptid="custrecord_sd_dfcpt_ex_engine">
+      <accesslevel>2</accesslevel>
+      <description>SYNC, SCHEDULED, MAP_REDUCE or EXTERNAL.</description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Filled in automatically by the FCP testing framework.</help>
+      <ismandatory>F</ismandatory>
+      <label>Engine</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </customrecordcustomfield>
+  </customrecordcustomfields>
+</customrecordtype>

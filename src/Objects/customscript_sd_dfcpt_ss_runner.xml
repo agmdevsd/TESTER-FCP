@@ -1,0 +1,69 @@
+<scheduledscript scriptid="customscript_sd_dfcpt_ss_runner">
+  <description>Dynamic FCP testing framework: runs queued test executions in slices with checkpoints and cooperative cancellation. Without the execution parameter it purges results older than the retention period.</description>
+  <isinactive>F</isinactive>
+  <name>SD | SS | DFCP Testing Runner</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyemails></notifyemails>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/SD_DynamicFCP_Testing/async/sd_dfcpt_ss_runner.js]</scriptfile>
+  <scriptcustomfields>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_ss_exec">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Internal id of the customrecord_sd_dfcpt_exec record to run. Set by the controller through N/task.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Execution record ID</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+  </scriptcustomfields>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_sd_dfcpt_ss_runner">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>SD | SS | DFCP Testing Runner</title>
+      <recurrence>
+        <single>
+          <repeat></repeat>
+          <startdate>2027-01-01</startdate>
+          <starttime>03:00:00Z</starttime>
+        </single>
+      </recurrence>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_sd_dfcpt_ss_runner_2">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>SD | SS | DFCP Testing Runner 2</title>
+      <recurrence>
+        <single>
+          <repeat></repeat>
+          <startdate>2027-01-01</startdate>
+          <starttime>03:00:00Z</starttime>
+        </single>
+      </recurrence>
+    </scriptdeployment>
+    <scriptdeployment scriptid="customdeploy_sd_dfcpt_ss_retention">
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>NOTSCHEDULED</status>
+      <title>SD | SS | DFCP Testing Retention (schedule daily to enable)</title>
+      <recurrence>
+        <daily>
+          <everyxdays>1</everyxdays>
+          <repeat></repeat>
+          <startdate>2027-01-01</startdate>
+          <starttime>03:00:00Z</starttime>
+        </daily>
+      </recurrence>
+    </scriptdeployment>
+  </scriptdeployments>
+</scheduledscript>

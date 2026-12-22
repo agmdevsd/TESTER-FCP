@@ -1,0 +1,255 @@
+<restlet scriptid="customscript_sd_dfcpt_rl_controller">
+  <description>Dynamic FCP Automated Testing Framework controller: discovery, execution, history and comparison of FCP tests. Read-only by default.</description>
+  <isinactive>F</isinactive>
+  <name>SD | RL | DFCP Testing Controller</name>
+  <notifyadmins>F</notifyadmins>
+  <notifyemails></notifyemails>
+  <notifyowner>T</notifyowner>
+  <scriptfile>[/SuiteScripts/SD_DynamicFCP_Testing/sd_dfcpt_rl_controller.js]</scriptfile>
+  <scriptcustomfields>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_roles">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Comma separated role internal ids or script ids allowed to call the testing RESTlet. Empty = Administrator only.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Allowed roles</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_write_roles">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Roles allowed to run SANDBOX_WRITE, prepareTestData and cleanupTestData. Empty = nobody.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Write roles</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_allow_write">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Enables SANDBOX_WRITE in a Sandbox account. Never effective in Production.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Allow Sandbox writes</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_allow_prod">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Enables READ_ONLY and SIMULATION runs in Production. Writes stay disabled.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Allow Production read-only diagnostics</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_allow_real">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Enables mode REAL_TRANSACTION in a Sandbox account: tests may change the real records listed in settings.realTransaction (planning commits, work order completions, downtime). Also needs a role in Real-transaction roles and confirmWrite + writeReason in the request.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Allow REAL_TRANSACTION (Sandbox)</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_allow_real_prod">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Enables mode REAL_TRANSACTION in a Production account. Needs Allow Production read-only diagnostics too. Changes real production records of the allow-list.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Allow REAL_TRANSACTION in Production</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_real_roles">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXT</fieldtype>
+      <help>Comma-separated role internal ids or script ids allowed to run REAL_TRANSACTION. Empty = nobody.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Real-transaction roles</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_persist">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>T</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>CHECKBOX</fieldtype>
+      <help>Store executions and results in the framework custom records (needed for async runs, history and baselines).</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Persist results</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_retention">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue>30</defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>INTEGER</fieldtype>
+      <help>Executions finished before this many days are purged by the Scheduled runner.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Retention days</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_reserve">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue>500</defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>INTEGER</fieldtype>
+      <help>Units kept free; a run stops before a test that would cross it and continues asynchronously.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Governance reserve</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_sync_max">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue>40</defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>INTEGER</fieldtype>
+      <help>Above this number a run is queued asynchronously.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Max tests per synchronous request</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_sync_ms">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue>120000</defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>INTEGER</fieldtype>
+      <help>Wall time budget of a synchronous request before the remainder is queued.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Max synchronous time (ms)</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_max_scan">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue>1000</defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>INTEGER</fieldtype>
+      <help>Upper bound of records a read-only data test scans.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Max records scanned per test</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+    <scriptcustomfield scriptid="custscript_sd_dfcpt_settings">
+      <accesslevel>2</accesslevel>
+      <applyformatting>F</applyformatting>
+      <checkspelling>F</checkspelling>
+      <defaultchecked>F</defaultchecked>
+      <defaultvalue></defaultvalue>
+      <description></description>
+      <displaytype>NORMAL</displaytype>
+      <fieldtype>TEXTAREA</fieldtype>
+      <help>JSON with optional keys (see CONFIGURATION.md): testWorkCenterId, lookbackDays, syncGraceMinutes, performance, engine, maxConcurrentRuns, staleExecutionHours, asyncSliceMinutes, maxContinuations.</help>
+      <isformula>F</isformula>
+      <ismandatory>F</ismandatory>
+      <label>Settings JSON</label>
+      <searchlevel>2</searchlevel>
+      <storevalue>T</storevalue>
+    </scriptcustomfield>
+  </scriptcustomfields>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_sd_dfcpt_rl_controller">
+      <allemployees>F</allemployees>
+      <allpartners>F</allpartners>
+      <allroles>F</allroles>
+      <audslctrole>ADMINISTRATOR</audslctrole>
+      <custscript_sd_dfcpt_allow_prod>F</custscript_sd_dfcpt_allow_prod>
+      <custscript_sd_dfcpt_allow_write>F</custscript_sd_dfcpt_allow_write>
+      <custscript_sd_dfcpt_persist>T</custscript_sd_dfcpt_persist>
+      <custscript_sd_dfcpt_retention>30</custscript_sd_dfcpt_retention>
+      <custscript_sd_dfcpt_reserve>500</custscript_sd_dfcpt_reserve>
+      <custscript_sd_dfcpt_sync_max>40</custscript_sd_dfcpt_sync_max>
+      <custscript_sd_dfcpt_sync_ms>120000</custscript_sd_dfcpt_sync_ms>
+      <custscript_sd_dfcpt_max_scan>1000</custscript_sd_dfcpt_max_scan>
+      <isdeployed>T</isdeployed>
+      <loglevel>AUDIT</loglevel>
+      <status>RELEASED</status>
+      <title>SD | RL | DFCP Testing Controller</title>
+    </scriptdeployment>
+  </scriptdeployments>
+</restlet>

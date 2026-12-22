@@ -1,0 +1,2330 @@
+{
+  "info": {
+    "name": "Dynamic FCP Testing Framework",
+    "description": "RESTlet customscript_sd_dfcpt_rl_controller. Authentication: NetSuite Token-Based Authentication (OAuth 1.0, HMAC-SHA256) from environment variables. success=true means the REQUEST succeeded; the test outcome is in status and summary. Writes need a Sandbox deployment with custscript_sd_dfcpt_allow_write, a write role, confirmWrite and writeReason; no request parameter alone enables them.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "oauth1",
+    "oauth1": [
+      {
+        "key": "consumerKey",
+        "value": "{{consumer_key}}",
+        "type": "string"
+      },
+      {
+        "key": "consumerSecret",
+        "value": "{{consumer_secret}}",
+        "type": "string"
+      },
+      {
+        "key": "token",
+        "value": "{{token_id}}",
+        "type": "string"
+      },
+      {
+        "key": "tokenSecret",
+        "value": "{{token_secret}}",
+        "type": "string"
+      },
+      {
+        "key": "signatureMethod",
+        "value": "HMAC-SHA256",
+        "type": "string"
+      },
+      {
+        "key": "realm",
+        "value": "{{realm}}",
+        "type": "string"
+      },
+      {
+        "key": "version",
+        "value": "1.0",
+        "type": "string"
+      },
+      {
+        "key": "addParamsToHeader",
+        "value": true,
+        "type": "boolean"
+      },
+      {
+        "key": "addEmptyParamsToSign",
+        "value": false,
+        "type": "boolean"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Discovery",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "pm.test('Health status', function () { pm.expect(['OK', 'DEGRADED']).to.include(j.status); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "health"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Modules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "pm.test('Modules listed', function () { pm.expect(j.modules).to.be.an('array').that.is.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=listModules",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "listModules"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "pm.test('Paged list', function () { pm.expect(j.tests).to.have.property('totalItems'); pm.expect(j.tests.items).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=listTests&module={{module}}&pageSize=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "listTests"
+                },
+                {
+                  "key": "module",
+                  "value": "{{module}}"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getTest&testId={{test_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getTest"
+                },
+                {
+                  "key": "testId",
+                  "value": "{{test_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Coverage",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getCoverage",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getCoverage"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Dependencies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getDependencies&testId={{test_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getDependencies"
+                },
+                {
+                  "key": "testId",
+                  "value": "{{test_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Configuration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getConfiguration",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getConfiguration"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Business Rules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getBusinessRules&module={{module}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getBusinessRules"
+                },
+                {
+                  "key": "module",
+                  "value": "{{module}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Runs",
+      "item": [
+        {
+          "name": "Run All Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runAll\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Single Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"{{test_id}}\",\n  \"mode\": \"READ_ONLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Module",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runModule\",\n  \"module\": \"{{module}}\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Regression",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runRegression\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Integration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runIntegration\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Performance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runPerformance\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Data Integrity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runDataIntegrity\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Smoke Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runSmokeTests\",\n  \"mode\": \"READ_ONLY\",\n  \"compact\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run All Tests (async)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Queued asynchronously', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runAll\",\n  \"mode\": \"READ_ONLY\",\n  \"async\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run Failed Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runFailedTests\",\n  \"executionId\": \"{{execution_id}}\",\n  \"mode\": \"READ_ONLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Validate Scenario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "var s = j.summary;",
+                  "if (s) {",
+                  "  pm.test('passRate = passed / (passed + failed + errors)', function () {",
+                  "    var ex = s.passed + s.failed + s.errors;",
+                  "    if (ex === 0) pm.expect(s.passRate).to.eql(null); else pm.expect(s.passRate).to.be.closeTo(s.passed / ex * 100, 0.01);",
+                  "  });",
+                  "  // Separate from the REST success: this one fails when the EXECUTION has failing tests.",
+                  "  pm.test('Execution has no FAILED or ERROR tests', function () { pm.expect(s.failed + s.errors, j.status).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"validateScenario\",\n  \"scenarioId\": \"{{scenario_id}}\",\n  \"mode\": \"READ_ONLY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Executions",
+      "item": [
+        {
+          "name": "Get Execution Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "pm.test('Known execution status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getExecutionStatus&executionId={{execution_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getExecutionStatus"
+                },
+                {
+                  "key": "executionId",
+                  "value": "{{execution_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Execution Results",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "pm.test('Results page', function () { pm.expect(j.results.items).to.be.an('array'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getExecutionResults&executionId={{execution_id}}&page=1&pageSize=100",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getExecutionResults"
+                },
+                {
+                  "key": "executionId",
+                  "value": "{{execution_id}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Failed Tests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "pm.test('Only FAILED/ERROR', function () { j.failed.items.forEach(function (r) { pm.expect(['FAILED', 'ERROR']).to.include(r.status); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getFailedTests&executionId={{execution_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getFailedTests"
+                },
+                {
+                  "key": "executionId",
+                  "value": "{{execution_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Performance Metrics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getPerformanceMetrics&executionId={{execution_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getPerformanceMetrics"
+                },
+                {
+                  "key": "executionId",
+                  "value": "{{execution_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Execution History",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getExecutionHistory&page=1&pageSize=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getExecutionHistory"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare Executions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "(j.success === true ? pm.test : pm.test.skip)('Comparison totals', function () { pm.expect(j.comparison.totals).to.have.property('NEW_FAILURE'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"compareExecutions\",\n  \"baseExecutionId\": \"{{base_execution_id}}\",\n  \"currentExecutionId\": \"{{execution_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compare With Active Baseline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"compareExecutions\",\n  \"currentExecutionId\": \"{{execution_id}}\",\n  \"useActiveBaseline\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve Baseline",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"approveBaseline\",\n  \"executionId\": \"{{execution_id}}\",\n  \"note\": \"Reviewed and approved as reference\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel Execution",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"cancelExecution\",\n  \"executionId\": \"{{execution_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Test Data (Sandbox write)",
+      "description": "Only effective in a Sandbox deployment with custscript_sd_dfcpt_allow_write = T and a role listed in custscript_sd_dfcpt_write_roles.",
+      "item": [
+        {
+          "name": "Prepare Test Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"prepareTestData\",\n  \"scenarioId\": \"DOWNTIME_PROBE\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"Prepare isolated downtime probe for planning tests\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cleanup Test Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"cleanupTestData\",\n  \"executionId\": \"{{execution_id}}\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"Remove isolated downtime probe records\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error handling",
+      "item": [
+        {
+          "name": "Error - Unknown action",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request rejected (success = false)', function () { pm.expect(j.success).to.eql(false); });",
+                  "pm.test('Error code ACTION_NOT_ALLOWED', function () { pm.expect(j.error && j.error.code).to.eql('ACTION_NOT_ALLOWED'); });",
+                  "pm.test('Error message has no secrets', function () { pm.expect(JSON.stringify(j.error)).to.not.match(/oauth_|token=|secret/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=dropTables",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "dropTables"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error - Unknown parameter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request rejected (success = false)', function () { pm.expect(j.success).to.eql(false); });",
+                  "pm.test('Error code INVALID_PARAMETER', function () { pm.expect(j.error && j.error.code).to.eql('INVALID_PARAMETER'); });",
+                  "pm.test('Error message has no secrets', function () { pm.expect(JSON.stringify(j.error)).to.not.match(/oauth_|token=|secret/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=listTests&sql=select 1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "listTests"
+                },
+                {
+                  "key": "sql",
+                  "value": "select 1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error - Invalid execution id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request rejected (success = false)', function () { pm.expect(j.success).to.eql(false); });",
+                  "pm.test('Error code INVALID_PARAMETER', function () { pm.expect(j.error && j.error.code).to.eql('INVALID_PARAMETER'); });",
+                  "pm.test('Error message has no secrets', function () { pm.expect(JSON.stringify(j.error)).to.not.match(/oauth_|token=|secret/i); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}&action=getExecutionStatus&executionId=abc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                },
+                {
+                  "key": "action",
+                  "value": "getExecutionStatus"
+                },
+                {
+                  "key": "executionId",
+                  "value": "abc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Error - Write without confirmation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request rejected (success = false)', function () { pm.expect(j.success).to.eql(false); });",
+                  "pm.test('Write refused', function () { pm.expect(j.error.code).to.match(/^(WRITE_|PRODUCTION_)/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runAll\",\n  \"mode\": \"SANDBOX_WRITE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "mode",
+      "value": "READ_ONLY",
+      "type": "string"
+    },
+    {
+      "key": "script_id",
+      "value": "customscript_sd_dfcpt_rl_controller",
+      "type": "string"
+    },
+    {
+      "key": "deploy_id",
+      "value": "customdeploy_sd_dfcpt_rl_controller",
+      "type": "string"
+    },
+    {
+      "key": "module",
+      "value": "WORK_CALENDARS",
+      "type": "string"
+    },
+    {
+      "key": "test_id",
+      "value": "FCP-DI-001",
+      "type": "string"
+    },
+    {
+      "key": "scenario_id",
+      "value": "PLANNING_SYNC_HEALTH",
+      "type": "string"
+    },
+    {
+      "key": "execution_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "base_execution_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

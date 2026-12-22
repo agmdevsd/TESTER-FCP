@@ -1,0 +1,25 @@
+<manifest projecttype="ACCOUNTCUSTOMIZATION">
+    <projectname>TESTER-FCP</projectname>
+    <frameworkversion>1.0</frameworkversion>
+    <dependencies>
+        <features>
+            <feature required="true">SERVERSIDESCRIPTING</feature>
+            <feature required="true">CUSTOMRECORDS</feature>
+            <feature required="true">MFGROUTING</feature>
+        </features>
+        <files>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/shift_idle_minutes.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/gap_lag_sync.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/work_calendar_reader.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/client/js/calendar_resolver.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/filter_catalog.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/display_catalog.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/format_catalog.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/planner_commit_jobs.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/planner_commit_processor.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/planner_lag_context.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/atp_dateutil.js</file>
+            <file>/SuiteScripts/SD_DynamicFCP/lib/atp_scheduler.js</file>
+        </files>
+    </dependencies>
+</manifest>

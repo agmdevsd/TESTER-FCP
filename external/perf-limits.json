@@ -1,0 +1,5 @@
+{
+  "_comment": "Upper bounds in milliseconds per number of operations, for the local/CI machine. Tune per runner; regressions against an approved baseline are reported by run-tests.js compare.",
+  "optimizer": { "10": 2000, "100": 5000, "500": 30000, "1000": 90000, "5000": 900000, "10000": 2400000 },
+  "filterAndBooked": { "10": 200, "100": 500, "500": 2000, "1000": 4000, "5000": 20000, "10000": 40000 }
+}
