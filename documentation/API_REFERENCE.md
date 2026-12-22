@@ -54,7 +54,9 @@ Common parameters:
 
 | Parameter | Meaning |
 |---|---|
-| `mode` | READ_ONLY (default), SIMULATION, SANDBOX_WRITE, E2E |
+| `mode` | READ_ONLY (default), SIMULATION, SANDBOX_WRITE, E2E, REAL_TRANSACTION |
+| `targets` | REAL_TRANSACTION only. Object with the real records and values the tests use: `workOrderId`, `planningRecordId`, `workCenterId`, `machineId`, `toolId`, `binId` (digits); `operationSequence`, `invalidOperationSequence`; `completedQuantity` (> 0); `shiftMinutes` (non-zero integer, at most 10080); `downtimeStart` (`YYYY-MM-DDTHH:mm[:ss]`, wall clock in the user's time zone); `downtimeHours` (0–72). Other keys are rejected. |
+| `restore` | REAL_TRANSACTION only. `true` (default) undoes each test's changes afterwards; `false` keeps them. |
 | `async` | `true` queues the run |
 | `engine` | SCHEDULED or MAP_REDUCE |
 | `compact` | Smaller results in the response |
@@ -83,6 +85,29 @@ How a run proceeds:
 
 Run response fields: `executionId`, `mode`, `status`, `async`, `plan`, `summary`, `performance`, `modules`, `results` (paged), `saveErrors`.
 
+### REAL_TRANSACTION runs
+
+Always queued on the Scheduled Script engine (the response has `status: QUEUED`, `async: true`). Example:
+
+```json
+{
+  "action": "runTest",
+  "testId": "FCP-RTX-001",
+  "mode": "REAL_TRANSACTION",
+  "confirmWrite": true,
+  "writeReason": "Validate commit of planning dates on WO 1234",
+  "restore": true,
+  "targets": { "planningRecordId": "9876", "shiftMinutes": 60 }
+}
+```
+
+Each result of a REAL_TRANSACTION run (`getExecutionResults` with `compact=false`) carries:
+
+- `realChanges`: every change made (record, action, before/after values, time);
+- `restore`: `{ restore, changes, outcomes[], leftovers[] }`. Each outcome is RESTORED, RESTORE_FAILED, NOT_RESTORABLE (NetSuite refused, e.g. a completion that cannot be deleted) or KEPT (`restore=false`). Leftovers are also named in the result `reason`.
+
+A test whose target is missing or outside the allow-list is BLOCKED with `blockedBy.type = REAL_TARGET` and changes nothing.
+
 ## POST administration actions
 
 | Action | Parameters | Notes |
@@ -103,6 +128,7 @@ Run response fields: `executionId`, `mode`, `status`, `async`, `plan`, `summary`
 | ROLE_NOT_AUTHORIZED | Role not allowed |
 | PRODUCTION_DISABLED, PRODUCTION_READ_ONLY | Production rules |
 | WRITE_REQUIRES_SANDBOX, WRITE_DISABLED, WRITE_ROLE_NOT_AUTHORIZED, WRITE_NOT_CONFIRMED | Write gating |
+| REAL_TRANSACTION_DISABLED, REAL_ROLE_NOT_AUTHORIZED, REAL_TARGET_NOT_ALLOWED | REAL_TRANSACTION gating (switch, role, allow-list) |
 | TEST_NOT_FOUND, EXECUTION_NOT_FOUND, UNKNOWN_SCENARIO, NOTHING_TO_RUN | Selection |
 | CONCURRENT_EXECUTION | An incompatible execution is active |
 | PERSISTENCE_DISABLED | Needs `custscript_sd_dfcpt_persist` |

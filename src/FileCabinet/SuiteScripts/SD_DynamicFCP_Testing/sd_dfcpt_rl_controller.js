@@ -86,6 +86,7 @@ function (runtime, search, record, https, format, log, task, restlet, C, Engine,
                 persistence: persistence,
                 governance: engine.governance.snapshot(),
                 settingsError: engine.cfg.settingsError || null,
+                settingsWarnings: engine.cfg.settingsWarnings || [],
                 modes: Object.keys(C.MODES),
                 fcpModulesLoaded: true
             };

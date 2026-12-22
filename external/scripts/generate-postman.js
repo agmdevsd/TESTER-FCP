@@ -69,6 +69,8 @@ function post(name, body, tests, description) {
 }
 
 const run = ok.concat(runChecks);
+const realRun = ok.concat(runChecks.slice(0, 4), [
+  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"]);
 const collection = {
   info: {
     name: 'Dynamic FCP Testing Framework',
@@ -121,6 +123,22 @@ const collection = {
       post('Prepare Test Data', { action: 'prepareTestData', scenarioId: 'DOWNTIME_PROBE', confirmWrite: true, writeReason: 'Prepare isolated downtime probe for planning tests' }),
       post('Cleanup Test Data', { action: 'cleanupTestData', executionId: '{{execution_id}}', confirmWrite: true, writeReason: 'Remove isolated downtime probe records' })
     ] },
+    { name: 'Real transactions (REAL_TRANSACTION)', description: 'CHANGES REAL RECORDS. Needs custscript_sd_dfcpt_allow_real = T (Sandbox) or custscript_sd_dfcpt_allow_prod + custscript_sd_dfcpt_allow_real_prod = T (Production), the caller role in custscript_sd_dfcpt_real_roles, and every work order / work center in settings.realTransaction. Always queued: poll Get Execution Status, then Get Execution Results (compact=false shows restore outcomes). restore=true (default) undoes the changes after each test; restore=false keeps them.', item: [
+      post('Real - Move planning record (FCP-RTX-001)', { action: 'runTest', testId: 'FCP-RTX-001', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}', restore: true,
+        targets: { planningRecordId: '{{rt_planning_record_id}}', shiftMinutes: 60 } }, realRun),
+      post('Real - Assign machine and tool (FCP-RTX-002)', { action: 'runTest', testId: 'FCP-RTX-002', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}', restore: true,
+        targets: { planningRecordId: '{{rt_planning_record_id}}', machineId: '{{rt_machine_id}}', toolId: '{{rt_tool_id}}' } }, realRun),
+      post('Real - Partial work order completion (FCP-RTX-010)', { action: 'runTest', testId: 'FCP-RTX-010', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}', restore: true,
+        targets: { workOrderId: '{{rt_work_order_id}}', operationSequence: '{{rt_operation_sequence}}', completedQuantity: 1 } }, realRun),
+      post('Real - Full operation completion (FCP-RTX-011)', { action: 'runTest', testId: 'FCP-RTX-011', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}', restore: true,
+        targets: { workOrderId: '{{rt_work_order_id}}', operationSequence: '{{rt_operation_sequence}}' } }, realRun),
+      post('Real - Completion on an operation not on the routing (FCP-RTX-012)', { action: 'runTest', testId: 'FCP-RTX-012', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}', restore: true,
+        targets: { workOrderId: '{{rt_work_order_id}}', invalidOperationSequence: '{{rt_invalid_operation_sequence}}' } }, realRun),
+      post('Real - Downtime on a work center (FCP-RTX-020)', { action: 'runTest', testId: 'FCP-RTX-020', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}', restore: true,
+        targets: { workCenterId: '{{rt_work_center_id}}', downtimeStart: '{{rt_downtime_start}}', downtimeHours: 1 } }, realRun),
+      post('Real - Read-only suites in REAL_TRANSACTION mode', { action: 'runModule', module: 'WORK_ORDERS', mode: 'REAL_TRANSACTION', confirmWrite: true, writeReason: '{{rt_reason}}',
+        targets: { workOrderId: '{{rt_work_order_id}}' } }, realRun)
+    ] },
     { name: 'Error handling', item: [
       get('Error - Unknown action', 'dropTables', {}, expectError('ACTION_NOT_ALLOWED')),
       get('Error - Unknown parameter', 'listTests', { sql: 'select 1' }, expectError('INVALID_PARAMETER')),
@@ -142,6 +160,11 @@ const shared = { script_id: 'customscript_sd_dfcpt_rl_controller', deploy_id: 'c
   consumer_key: '', consumer_secret: '', token_id: '', token_secret: '', module: 'WORK_CALENDARS', test_id: 'FCP-DI-001',
   scenario_id: 'PLANNING_SYNC_HEALTH', execution_id: '', base_execution_id: '' };
 
+// REAL_TRANSACTION targets (Sandbox environment only). Fill them with ids that are ALSO in
+// settings.realTransaction on the deployment; the server refuses any other record.
+const realVars = { rt_reason: 'Validate FCP behaviour on allow-listed records', rt_planning_record_id: '', rt_work_order_id: '', rt_operation_sequence: '',
+  rt_invalid_operation_sequence: '', rt_work_center_id: '', rt_machine_id: '', rt_tool_id: '', rt_downtime_start: '' };
+
 // Collection-level defaults for the non-secret parameters, so every request
 // resolves even when the selected environment lacks them. Environment values,
 // when present, take precedence. Credentials and URLs stay environment-only.
@@ -152,7 +175,7 @@ collection.variable = Object.entries({ mode: 'READ_ONLY', script_id: shared.scri
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'FCP_Testing.postman_collection.json'), JSON.stringify(collection, null, 2) + '\n');
 fs.writeFileSync(path.join(OUT, 'FCP_Sandbox.postman_environment.json'), JSON.stringify(env('FCP Sandbox', Object.assign({
-  base_url: 'https://<ACCOUNT>-sb1.restlets.api.netsuite.com/app/site/hosting/restlet.nl', realm: '<ACCOUNT>_SB1', mode: 'READ_ONLY' }, shared)), null, 2) + '\n');
+  base_url: 'https://<ACCOUNT>-sb1.restlets.api.netsuite.com/app/site/hosting/restlet.nl', realm: '<ACCOUNT>_SB1', mode: 'READ_ONLY' }, shared, realVars)), null, 2) + '\n');
 fs.writeFileSync(path.join(OUT, 'FCP_Production_ReadOnly.postman_environment.json'), JSON.stringify(env('FCP Production (read-only)', Object.assign({
   base_url: 'https://<ACCOUNT>.restlets.api.netsuite.com/app/site/hosting/restlet.nl', realm: '<ACCOUNT>', mode: 'READ_ONLY' }, shared)), null, 2) + '\n');
 console.log('Postman files written to ' + OUT + ' (' + collection.item.reduce((n, f) => n + f.item.length, 0) + ' requests)');

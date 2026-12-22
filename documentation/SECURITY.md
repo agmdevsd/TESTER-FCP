@@ -18,7 +18,7 @@ Checks run in this order for every request:
 4. **Role.** Must be in `custscript_sd_dfcpt_roles` (default Administrator only).
 5. **Production.**
    - Refused unless `custscript_sd_dfcpt_allow_prod` is checked.
-   - Even then, only READ_ONLY and SIMULATION runs are allowed.
+   - Even then, only READ_ONLY and SIMULATION runs are allowed, plus REAL_TRANSACTION when its own Production switch is on (item 7).
    - No writes, no E2E, no baseline approval, no external result registration.
 6. **Writes** (SANDBOX_WRITE mode, `prepareTestData`, `cleanupTestData`) need all of:
    - a Sandbox account (from `runtime.envType`, not from the request);
@@ -27,12 +27,20 @@ Checks run in this order for every request:
    - `confirmWrite=true` and a `writeReason` in the request.
 
    A request parameter alone can never enable a write.
+7. **Real transactions** (mode REAL_TRANSACTION, see REAL_TRANSACTIONS.md) need all of:
+   - the server switch for the account type: `custscript_sd_dfcpt_allow_real` in Sandbox; in Production `custscript_sd_dfcpt_allow_prod` **and** `custscript_sd_dfcpt_allow_real_prod`;
+   - a role in `custscript_sd_dfcpt_real_roles` (empty means nobody);
+   - `confirmWrite=true`, a `writeReason` (10–300 characters) and `targets` in the request;
+   - every work order and work center in `targets` on the server allow-list `settings.realTransaction` (checked before queueing, and again by each test for the records it reaches, e.g. the work order of a planning record).
+
+   Records outside the allow-list are never changed (the test is BLOCKED). Every change is written to the execution log (N/log audit) with the user, role, reason and before/after values, and stored with the test result. REAL_TRANSACTION runs alone: no other execution may be active.
 
 ## What the code never does
 
 - No `eval`, `new Function`, dynamic `require` from request values, or caller-supplied SQL/SuiteQL. The static check enforces this; the framework does not load `N/query`.
 - Test suites are fixed AMD dependencies listed in `suites/dfcpt_suite_index.js`. A request selects tests by id from the registry, never by file or function name.
-- Live data checks are read-only. Inconsistencies are reported, never fixed.
+- Live data checks are read-only. Inconsistencies are reported, never fixed. Only the REAL_TRANSACTION tests change real records, and only allow-listed ones.
+- Real changes use the same paths as users (planner `commit_changes`, NetSuite work order completion transform). No endpoint writes an arbitrary field or record.
 - No browser APIs run in SuiteScript. Browser tests run in Playwright outside NetSuite.
 
 ## Data protection

@@ -87,21 +87,39 @@ define([], function () {
         return n;
     }
 
+    /** Id list from an array, a number or a comma-separated string ("123, 456"). */
+    function idList(v) {
+        var list = Array.isArray(v) ? v : (v === null || v === undefined || v === '' ? [] : String(v).split(','));
+        return list.map(function (x) { return String(x).trim(); }).filter(Boolean);
+    }
+
     function mergeSettings(raw) {
         var parsed = {};
         var error = null;
-        if (raw) {
+        var warnings = [];
+        var provided = !!(raw && String(raw).trim());
+        if (provided) {
             try { parsed = JSON.parse(raw) || {}; } catch (e) { error = 'Settings JSON parameter is not valid JSON: ' + e.message; }
+            if (!error && (typeof parsed !== 'object' || Array.isArray(parsed))) { error = 'Settings JSON must be an object ({ ... }).'; parsed = {}; }
         }
         var merged = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
         Object.keys(parsed).forEach(function (k) {
-            if ((k === 'performance' || k === 'realTransaction') && parsed[k] && typeof parsed[k] === 'object') {
-                Object.keys(parsed[k]).forEach(function (pk) { merged[k][pk] = parsed[k][pk]; });
+            if ((k === 'performance' || k === 'realTransaction') && parsed[k] && typeof parsed[k] === 'object' && !Array.isArray(parsed[k])) {
+                Object.keys(parsed[k]).forEach(function (pk) {
+                    if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS[k], pk)) warnings.push('Unknown key ' + k + '.' + pk + ' (ignored).');
+                    merged[k][pk] = parsed[k][pk];
+                });
             } else if (Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, k)) {
                 merged[k] = parsed[k];
+            } else {
+                var hint = (k === 'workOrderIds' || k === 'workCenterIds') ? ' Put it inside "realTransaction": { "' + k + '": [...] }.' : '';
+                warnings.push('Unknown key ' + k + ' (ignored).' + hint);
             }
         });
-        return { settings: merged, error: error };
+        // Allow-lists accept ["1","2"], [1,2] or "1,2".
+        merged.realTransaction.workOrderIds = idList(merged.realTransaction.workOrderIds);
+        merged.realTransaction.workCenterIds = idList(merged.realTransaction.workCenterIds);
+        return { settings: merged, error: error, warnings: warnings, provided: provided };
     }
 
     /**
@@ -138,7 +156,9 @@ define([], function () {
             syncMaxMs: toInt(p('syncMaxMs'), 120000, 5000, 280000),
             maxRecordsScanned: toInt(p('maxRecordsScanned'), 1000, 50, 20000),
             settings: s.settings,
-            settingsError: s.error
+            settingsError: s.error,
+            settingsWarnings: s.warnings,
+            settingsProvided: s.provided
         };
     }
 
@@ -182,7 +202,9 @@ define([], function () {
                 performance: cfg.settings.performance,
                 engine: cfg.settings.engine
             },
-            settingsError: cfg.settingsError || null
+            settingsError: cfg.settingsError || null,
+            settingsWarnings: cfg.settingsWarnings || [],
+            settingsProvided: cfg.settingsProvided === true
         };
     }
 

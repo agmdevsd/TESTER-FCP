@@ -2036,6 +2036,474 @@
       ]
     },
     {
+      "name": "Real transactions (REAL_TRANSACTION)",
+      "description": "CHANGES REAL RECORDS. Needs custscript_sd_dfcpt_allow_real = T (Sandbox) or custscript_sd_dfcpt_allow_prod + custscript_sd_dfcpt_allow_real_prod = T (Production), the caller role in custscript_sd_dfcpt_real_roles, and every work order / work center in settings.realTransaction. Always queued: poll Get Execution Status, then Get Execution Results (compact=false shows restore outcomes). restore=true (default) undoes the changes after each test; restore=false keeps them.",
+      "item": [
+        {
+          "name": "Real - Move planning record (FCP-RTX-001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"FCP-RTX-001\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"restore\": true,\n  \"targets\": {\n    \"planningRecordId\": \"{{rt_planning_record_id}}\",\n    \"shiftMinutes\": 60\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Real - Assign machine and tool (FCP-RTX-002)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"FCP-RTX-002\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"restore\": true,\n  \"targets\": {\n    \"planningRecordId\": \"{{rt_planning_record_id}}\",\n    \"machineId\": \"{{rt_machine_id}}\",\n    \"toolId\": \"{{rt_tool_id}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Real - Partial work order completion (FCP-RTX-010)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"FCP-RTX-010\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"restore\": true,\n  \"targets\": {\n    \"workOrderId\": \"{{rt_work_order_id}}\",\n    \"operationSequence\": \"{{rt_operation_sequence}}\",\n    \"completedQuantity\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Real - Full operation completion (FCP-RTX-011)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"FCP-RTX-011\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"restore\": true,\n  \"targets\": {\n    \"workOrderId\": \"{{rt_work_order_id}}\",\n    \"operationSequence\": \"{{rt_operation_sequence}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Real - Completion on an operation not on the routing (FCP-RTX-012)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"FCP-RTX-012\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"restore\": true,\n  \"targets\": {\n    \"workOrderId\": \"{{rt_work_order_id}}\",\n    \"invalidOperationSequence\": \"{{rt_invalid_operation_sequence}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Real - Downtime on a work center (FCP-RTX-020)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runTest\",\n  \"testId\": \"FCP-RTX-020\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"restore\": true,\n  \"targets\": {\n    \"workCenterId\": \"{{rt_work_center_id}}\",\n    \"downtimeStart\": \"{{rt_downtime_start}}\",\n    \"downtimeHours\": 1\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Real - Read-only suites in REAL_TRANSACTION mode",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "var j = {}; try { j = pm.response.json(); } catch (e) { j = {}; }",
+                  "pm.test('Response envelope', function () {",
+                  "  pm.expect(j).to.be.an('object');",
+                  "  pm.expect(j).to.have.property('success');",
+                  "  pm.expect(j).to.have.property('frameworkVersion');",
+                  "  pm.expect(j).to.have.property('timestamp');",
+                  "});",
+                  "pm.test('Request succeeded (success = true)', function () { pm.expect(j.success, JSON.stringify(j.error)).to.eql(true); });",
+                  "var when = j.success === true ? pm.test : pm.test.skip; // execution checks only when the request itself succeeded",
+                  "when('Execution id', function () { pm.expect(j.executionId).to.match(new RegExp('^FCP-TEST-\\\\d{8}-\\\\d{6}-[A-Z0-9]{4}$')); });",
+                  "when('Execution status is a known status', function () { pm.expect([\"QUEUED\",\"RUNNING\",\"WAITING_EXTERNAL_RUNNER\",\"COMPLETED\",\"COMPLETED_WITH_FAILURES\",\"FAILED\",\"CANCEL_REQUESTED\",\"CANCELLED\",\"TIMEOUT\"]).to.include(j.status); });",
+                  "if (j.executionId) { pm.collectionVariables.set('execution_id', j.executionId); if (pm.environment.name) pm.environment.set('execution_id', j.executionId); }",
+                  "when('Real transactions are always queued', function () { pm.expect(j.async).to.eql(true); pm.expect(j.status).to.eql('QUEUED'); pm.expect(j.engine).to.eql('SCHEDULED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"runModule\",\n  \"module\": \"WORK_ORDERS\",\n  \"mode\": \"REAL_TRANSACTION\",\n  \"confirmWrite\": true,\n  \"writeReason\": \"{{rt_reason}}\",\n  \"targets\": {\n    \"workOrderId\": \"{{rt_work_order_id}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}?script={{script_id}}&deploy={{deploy_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "query": [
+                {
+                  "key": "script",
+                  "value": "{{script_id}}"
+                },
+                {
+                  "key": "deploy",
+                  "value": "{{deploy_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Error handling",
       "item": [
         {

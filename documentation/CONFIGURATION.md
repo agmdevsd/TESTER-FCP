@@ -10,6 +10,9 @@ All switches that widen what the framework may do are **server-side deployment p
 | `custscript_sd_dfcpt_write_roles` | empty | Roles allowed to run SANDBOX_WRITE, `prepareTestData` and `cleanupTestData`. Empty means nobody. |
 | `custscript_sd_dfcpt_allow_write` | F | Enables writes, and only in a Sandbox account (`runtime.envType`). |
 | `custscript_sd_dfcpt_allow_prod` | F | Enables READ_ONLY and SIMULATION runs in Production. |
+| `custscript_sd_dfcpt_allow_real` | F | Enables mode REAL_TRANSACTION in a Sandbox account. |
+| `custscript_sd_dfcpt_allow_real_prod` | F | Enables REAL_TRANSACTION in Production. Needs `custscript_sd_dfcpt_allow_prod` as well. |
+| `custscript_sd_dfcpt_real_roles` | empty | Roles allowed to run REAL_TRANSACTION (internal ids or script ids, comma-separated). Empty means nobody. |
 | `custscript_sd_dfcpt_persist` | T | Stores executions and results. Required for async runs, history, baselines and E2E. |
 | `custscript_sd_dfcpt_retention` | 30 | Days kept before purge. |
 | `custscript_sd_dfcpt_reserve` | 500 | Governance units kept free (100–4000). |
@@ -53,6 +56,26 @@ Async runs store a snapshot of this configuration in the execution record, so wo
 - `syncGraceMinutes`: data-integrity status checks ignore planning records modified in the last N minutes, because the delayed sync may still be running.
 - `staleExecutionHours`: an execution still QUEUED or RUNNING after this long no longer blocks new runs.
 - `maxConcurrentRuns`: read-only runs allowed at the same time. A SANDBOX_WRITE run always runs alone.
+
+### `realTransaction` (REAL_TRANSACTION allow-list)
+
+```json
+"realTransaction": {
+  "workOrderIds": ["1234"],
+  "workCenterIds": ["56"],
+  "completionWaitSeconds": 180,
+  "pollSeconds": 10,
+  "maxShiftMinutes": 1440
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `workOrderIds` | Work orders whose planning records and completions the tests may change. A planning record is accepted when its work order is listed. |
+| `workCenterIds` | Work centers on which real downtime may be created (FCP-RTX-020). |
+| `completionWaitSeconds` | How long FCP-RTX-010/011 wait for the delayed planning sync after a completion. |
+| `pollSeconds` | Interval between checks while waiting. |
+| `maxShiftMinutes` | Largest move FCP-RTX-001 accepts. |
 
 ## Scheduled / Map/Reduce parameters
 

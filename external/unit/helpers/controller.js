@@ -14,7 +14,8 @@ const { createFakeNetSuite } = require('../../lib/fake-netsuite');
 const P = {
   roles: 'custscript_sd_dfcpt_roles', writeRoles: 'custscript_sd_dfcpt_write_roles', allowWrite: 'custscript_sd_dfcpt_allow_write',
   allowProd: 'custscript_sd_dfcpt_allow_prod', persist: 'custscript_sd_dfcpt_persist', syncMax: 'custscript_sd_dfcpt_sync_max',
-  settings: 'custscript_sd_dfcpt_settings', reserve: 'custscript_sd_dfcpt_reserve'
+  settings: 'custscript_sd_dfcpt_settings', reserve: 'custscript_sd_dfcpt_reserve',
+  allowReal: 'custscript_sd_dfcpt_allow_real', allowRealProd: 'custscript_sd_dfcpt_allow_real_prod', realRoles: 'custscript_sd_dfcpt_real_roles'
 };
 
 function load(entry, options) {

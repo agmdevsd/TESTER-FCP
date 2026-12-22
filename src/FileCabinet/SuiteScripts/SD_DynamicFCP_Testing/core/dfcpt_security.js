@@ -118,9 +118,13 @@ define(['./dfcpt_constants', './dfcpt_config'], function (C, Config) {
         if (unknown.length) return err('INVALID_PARAMETER', 'Unknown parameter(s) for ' + action + ': ' + unknown.join(', '));
 
         // A client template variable that was never defined arrives literally (Postman sends "{{mode}}").
-        var unresolved = Object.keys(p).filter(function (k) { return typeof p[k] === 'string' && /^\{\{\s*[\w.-]+\s*\}\}$/.test(p[k]); });
+        var isVar = function (v) { return typeof v === 'string' && /^\{\{\s*[\w.-]+\s*\}\}$/.test(v); };
+        var unresolved = Object.keys(p).filter(function (k) { return isVar(p[k]); });
+        if (p.targets && typeof p.targets === 'object' && !Array.isArray(p.targets)) {
+            Object.keys(p.targets).forEach(function (k) { if (isVar(p.targets[k])) unresolved.push('targets.' + k); });
+        }
         if (unresolved.length) {
-            return err('INVALID_PARAMETER', 'Unresolved client variable(s): ' + unresolved.map(function (k) { return k + '=' + p[k]; }).join(', ') +
+            return err('INVALID_PARAMETER', 'Unresolved client variable(s): ' + unresolved.map(function (k) { return k + '=' + (k.indexOf('targets.') === 0 ? p.targets[k.slice(8)] : p[k]); }).join(', ') +
                 '. Define them in the Postman environment (or the collection variables).', { parameters: unresolved });
         }
 

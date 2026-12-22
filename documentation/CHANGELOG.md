@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.1 – 2026-12-22
+
+### Changed
+- `getConfiguration` and `health` report `settingsWarnings` (keys of the Settings JSON that were ignored, e.g. `workOrderIds` outside `realTransaction`) and `settingsProvided` (whether the parameter has a value).
+- `realTransaction.workOrderIds` / `workCenterIds` accept an array of strings or numbers, or a comma-separated string.
+
+## 1.1.0 – 2026-12-22
+
+### Added
+- Mode **REAL_TRANSACTION**: tests that change real records of the account, with restore per request (`restore`, default true). Gated by server switches (`custscript_sd_dfcpt_allow_real`, `custscript_sd_dfcpt_allow_real_prod`), real-transaction roles (`custscript_sd_dfcpt_real_roles`), `confirmWrite` + `writeReason`, request `targets` and the server allow-list `settings.realTransaction`. Always queued on the Scheduled Script.
+- Suite REAL_TRANSACTIONS: FCP-RTX-001 (move dates through `commit_changes`), FCP-RTX-002 (assign machine/tool), FCP-RTX-010/011 (partial/full work order completion and planning status), FCP-RTX-012 (completion on an operation not on the routing), FCP-RTX-020 (real downtime, default priority).
+- Read-only suites also run in REAL_TRANSACTION mode, so one run can combine both.
+- Business rules BR-RTX-001..003, features F-RTX-001/002, Postman folder "Real transactions", documentation REAL_TRANSACTIONS.md.
+- Results carry `realChanges` and `restore` (outcomes and leftovers). `getTest` lists `requiredTargets` / `optionalTargets`.
+
+### Changed
+- Undefined Postman variables inside `targets` are named in the INVALID_PARAMETER message.
+
 ## 1.0.3 – 2026-12-21
 
 ### Changed

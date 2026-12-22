@@ -20,6 +20,7 @@ The framework never modifies Dynamic FCP code. It is read-only by default; write
 | TEST_DATA_GUIDE.md | Test data, SANDBOX_WRITE, cleanup, manual WOC procedure |
 | SECURITY.md | Authentication, authorization, write gating, Production rules |
 | GOVERNANCE.md | Usage units, time limits, async execution, checkpoints |
+| REAL_TRANSACTIONS.md | REAL_TRANSACTION mode: enabling it, targets, scenarios, restore |
 | TROUBLESHOOTING.md | Common errors and what to do |
 | COVERAGE_REPORT.md | What is covered, what ran, results and findings |
 | KNOWN_LIMITATIONS.md | Limits of the framework and items pending in NetSuite |

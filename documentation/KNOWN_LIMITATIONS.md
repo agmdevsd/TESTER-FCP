@@ -22,7 +22,8 @@
 
 ## By design
 
-- **FCP-WOC-010 (transactional work order completion) is NOT_IMPLEMENTED.** It is a manual procedure (TEST_DATA_GUIDE.md). A completion consumes inventory and cannot always be reversed. The framework has no rollback.
+- **FCP-WOC-010 (manual work order completion procedure) stays NOT_IMPLEMENTED** as a manual check. The automated equivalents are FCP-RTX-010/011/012 in REAL_TRANSACTION mode, which restore by deleting the completion when NetSuite allows it and otherwise report a leftover; there is no rollback.
+- **REAL_TRANSACTION.** Changes real records (in Production too, when its switch is on). Restore is best effort and verified: a work order completion is undone by deleting it, which NetSuite may refuse (later transactions, closed period); such records are reported as leftovers, never hidden. Moving or deleting a planning record through `commit_changes` also runs FCP's gap/lag sync for the work order. The planning sync after a completion is asynchronous in FCP; if its scheduled script does not run within `completionWaitSeconds`, FCP-RTX-010/011 fail with the wait in the evidence. Completions with lot/serial items are not built by the framework (only an optional bin line).
 - **SANDBOX_WRITE scope.** The only data set is DOWNTIME_PROBE, one planning record with no work order. No test creates work orders, completions or operation tasks.
 - **Data integrity checks** read at most `custscript_sd_dfcpt_max_scan` rows per query. Larger accounts are sampled, and the result says so.
 - **Metrics.** Searches, loads and writes are counted only through the framework's own wrappers. Calls made inside FCP functions count toward duration and governance, not toward these counters.

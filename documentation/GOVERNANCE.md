@@ -38,6 +38,7 @@ Sources (Oracle NetSuite Help):
 - **Cancellation.** Cooperative. `cancelExecution` sets CANCEL_REQUESTED, and the worker checks it before every test. Results already saved are kept, and the final status is CANCELLED.
 - **Partial failures.** Each result is saved as soon as the test finishes. A crash in one test is its own ERROR and does not stop the run.
 - **Timeouts.** An execution ends as TIMEOUT when its time or governance budget runs out and no continuation can be queued (for example, after `maxContinuations`). Tests that did not run are left out of the results; they are never PASSED.
+- **REAL_TRANSACTION.** Always queued on the Scheduled Script, never synchronous in the RESTlet: a completion is followed by a wait for the delayed planning sync (`customscript_sd_dfcp_ss_plan_delayed`). SuiteScript has no sleep, so the wait checks the clock between polls (`settings.realTransaction.pollSeconds`, up to `completionWaitSeconds`) and stops early if the governance reserve is reached or the run is cancelled. Each poll's searches count against governance. Restores run even when the test fails.
 - **Stale executions.** One RUNNING for longer than `staleExecutionHours` (default 6) no longer counts for concurrency, so a crashed worker cannot block new runs. Its status is not changed.
 
 ## Execution states

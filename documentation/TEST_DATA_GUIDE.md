@@ -66,6 +66,16 @@ Use a work center that only exists for testing, or that no planner user works on
 - There is no rollback. Records that cannot be deleted are listed for a person to remove.
 - Inside a test run, the data manager deletes in reverse creation order and reports DELETED, DELETE_FAILED or NOT_DELETABLE per record. Leftovers appear in the result's `cleanup.leftovers`.
 
+## REAL_TRANSACTION (real records)
+
+Choose the records together with the planning owner and put them in `settings.realTransaction` before running (see REAL_TRANSACTIONS.md). Recommended:
+
+- a released work order with a routing, at least 2 operations, quantity ≥ 2 and no completions yet (FCP-RTX-010 completes 1, FCP-RTX-011 the rest of one operation);
+- one of its planning records, not locked, for FCP-RTX-001/002;
+- a sequence number that is NOT on its routing for FCP-RTX-012;
+- a work center and a future time slot where a 1-hour downtime does not disturb planning (FCP-RTX-020);
+- a bin (`binId`) only if completing the last operation needs inventory detail.
+
 ## FCP-WOC-010: manual work order completion procedure
 
 FCP-WOC-010 is registered but not automated, so the runner reports it as NOT_IMPLEMENTED. A work order completion consumes inventory, can need account-specific inventory detail and bins, and cannot always be undone. Run it by hand in Sandbox only.

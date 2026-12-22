@@ -41,3 +41,13 @@
 - Fill the credentials in the *current value* column.
 - Run checks are skipped (shown as skipped, not failed) when the request itself was rejected. The separate "Execution has no FAILED or ERROR tests" check reports test failures.
 - Requests that need an `executionId` read the `executionId` variable that the last run request set.
+
+## REAL_TARGET_NOT_ALLOWED although the id is in Settings
+
+`getConfiguration` → `realTransactionAllowList` shows 0:
+
+- `settingsProvided: false`: the Settings (JSON) parameter of the RESTlet deployment is empty, or was saved on another deployment/script (e.g. the Scheduled Script).
+- `settingsWarnings` lists ignored keys: the ids are not inside `"realTransaction": { ... }`.
+- `settingsError`: the JSON is invalid.
+
+Correct form: `{ "realTransaction": { "workOrderIds": ["13662"], "workCenterIds": [] } }`.

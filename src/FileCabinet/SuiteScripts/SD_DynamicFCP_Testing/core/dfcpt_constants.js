@@ -6,7 +6,7 @@
  * Pure module: no NetSuite APIs, loadable under Node for local verification.
  */
 define([], function () {
-    var FRAMEWORK_VERSION = '1.0.3';
+    var FRAMEWORK_VERSION = '1.1.1';
 
     var EXECUTION_STATUS = Object.freeze({
         QUEUED: 'QUEUED',
