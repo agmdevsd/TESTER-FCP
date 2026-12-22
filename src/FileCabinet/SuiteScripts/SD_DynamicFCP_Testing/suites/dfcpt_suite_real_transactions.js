@@ -374,7 +374,7 @@ define(['./dfcpt_live_data'], function (Live) {
             description: 'Moves targets.planningRecordId by targets.shiftMinutes (default 60) through the planner Suitelet action commit_changes, sending the wall clock in the user time zone like the planner page. Expected start/end = original epoch + shift. Restorer commits the original dates back and checks them.',
             requiredTargets: ['planningRecordId'], optionalTargets: ['shiftMinutes'],
             sourceRefs: [{ file: 'sd_dfcp_sl_planner.js', function: 'commitPlanningChanges' }, { file: 'lib/planner_commit_processor.js', function: 'applyChanges' }],
-            businessRules: ['BR-COM-001', 'BR-COM-004', 'BR-RTX-001'],
+            businessRules: ['BR-COM-001', 'BR-COM-004', 'BR-RTX-001', 'BR-RTX-002'],
             diagnosticHints: { possibleCause: 'A difference that is a whole number of hours points to the time zone conversion (clientDateToUtc / user TIMEZONE preference). commit success=false: see commit.error / lagSyncErrors.' },
             estimatedUnits: 120,
             execute: moveDates,

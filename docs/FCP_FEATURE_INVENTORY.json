@@ -43,7 +43,10 @@
       "testIds": [
         "FCP-DI-007",
         "FCP-WOC-001",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010",
+        "FCP-RTX-011",
+        "FCP-RTX-012"
       ]
     },
     {
@@ -87,7 +90,10 @@
         "FCP-DI-007",
         "FCP-WOC-001",
         "FCP-WOC-002",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010",
+        "FCP-RTX-011",
+        "FCP-RTX-012"
       ]
     },
     {
@@ -257,7 +263,8 @@
         "FCP-DI-004",
         "FCP-DI-006",
         "FCP-WOC-002",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010"
       ]
     },
     {
@@ -365,7 +372,8 @@
       "coverageStatus": "COVERED_PENDING_NETSUITE",
       "testIds": [
         "FCP-DI-009",
-        "FCP-PLN-001"
+        "FCP-PLN-001",
+        "FCP-RTX-020"
       ]
     },
     {
@@ -630,7 +638,8 @@
       "riskLevel": "CRITICAL",
       "coverageStatus": "COVERED",
       "testIds": [
-        "FCP-COM-001"
+        "FCP-COM-001",
+        "FCP-RTX-001"
       ]
     },
     {
@@ -746,7 +755,10 @@
       "coverageStatus": "COVERED_PENDING_NETSUITE",
       "testIds": [
         "FCP-DI-002",
-        "FCP-PLN-001"
+        "FCP-PLN-001",
+        "FCP-RTX-001",
+        "FCP-RTX-002",
+        "FCP-RTX-020"
       ]
     },
     {
@@ -2640,6 +2652,7 @@
       "riskLevel": "HIGH",
       "coverageStatus": "COVERED",
       "testIds": [
+        "FCP-RTX-002",
         "FCP-TOOL-001",
         "FCP-TOOL-002",
         "FCP-TOOL-003",
@@ -2749,6 +2762,82 @@
         "FCP-TOOL-010",
         "FCP-TOOL-011",
         "FCP-TOOL-012"
+      ]
+    },
+    {
+      "featureId": "F-RTX-001",
+      "module": "REAL_TRANSACTIONS",
+      "featureName": "Planner commit of planning changes (commit_changes)",
+      "sourceFile": "sd_dfcp_sl_planner.js",
+      "functionName": "commitPlanningChanges",
+      "executionContext": "SERVER_SUITELET",
+      "entryPoint": "customscript_sd_dfcp_sl_planner?action=commit_changes",
+      "dependencies": [],
+      "inputParameters": [],
+      "expectedOutput": {
+        "success": "boolean",
+        "results": "[{taskId,success,savedId?,operationTaskSkipped?}]"
+      },
+      "businessRules": [
+        "BR-RTX-001",
+        "BR-COM-004"
+      ],
+      "recordsAffected": [
+        "customrecord_sd_dfcp_plan_record (write)",
+        "work order gap/lag (write)"
+      ],
+      "sideEffects": [],
+      "testType": [
+        "INTEGRATION",
+        "REGRESSION"
+      ],
+      "testableFromRestlet": true,
+      "requiresBrowser": false,
+      "requiresTestData": false,
+      "riskLevel": "CRITICAL",
+      "coverageStatus": "COVERED",
+      "testIds": [
+        "FCP-COM-001",
+        "FCP-RTX-001"
+      ]
+    },
+    {
+      "featureId": "F-RTX-002",
+      "module": "REAL_TRANSACTIONS",
+      "featureName": "Planning sync after a work order completion",
+      "sourceFile": "sd_dfcp_ue_wo_planning.js",
+      "functionName": "syncExistingPlanningRecords",
+      "executionContext": "SERVER_USER_EVENT",
+      "entryPoint": "customscript_sd_dfcp_ue_wo_planning afterSubmit -> customscript_sd_dfcp_ss_plan_delayed",
+      "dependencies": [],
+      "inputParameters": [],
+      "expectedOutput": {
+        "planningStatus": "Completed | In Progress | Not Started from the operation task status"
+      },
+      "businessRules": [
+        "BR-RTX-003",
+        "BR-WOC-001"
+      ],
+      "recordsAffected": [
+        "customrecord_sd_dfcp_plan_record (write)"
+      ],
+      "sideEffects": [],
+      "testType": [
+        "INTEGRATION",
+        "REGRESSION"
+      ],
+      "testableFromRestlet": true,
+      "requiresBrowser": false,
+      "requiresTestData": false,
+      "riskLevel": "CRITICAL",
+      "coverageStatus": "COVERED_PENDING_NETSUITE",
+      "testIds": [
+        "FCP-DI-003",
+        "FCP-DI-004",
+        "FCP-DI-006",
+        "FCP-WOC-002",
+        "FCP-WOC-010",
+        "FCP-RTX-010"
       ]
     }
   ]

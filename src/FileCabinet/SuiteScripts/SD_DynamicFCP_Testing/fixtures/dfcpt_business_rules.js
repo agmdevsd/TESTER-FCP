@@ -278,10 +278,12 @@ define([], function () {
        "evidence": "planner_commit_jobs.enqueue throws 'Expected a non-empty array of valid planning changes'.",
        "sources": [
         "lib/planner_commit_jobs.js#enqueue",
-        "sd_dfcp_sl_planner.js#commitPlanningChanges"
+        "sd_dfcp_sl_planner.js#commitPlanningChanges",
+        "lib/planner_commit_processor.js#applyChanges"
        ],
        "testIds": [
-        "FCP-COM-001"
+        "FCP-COM-001",
+        "FCP-RTX-001"
        ]
       },
       {
@@ -316,8 +318,13 @@ define([], function () {
        "status": "CONFIRMED_IN_CODE",
        "rule": "A commit with more than 10 changes is queued as a background job; 10 or fewer are applied synchronously.",
        "evidence": "sd_dfcp_sl_planner.commitPlanningChanges: if (changes.length > 10) enqueue.",
-       "sources": [],
-       "testIds": []
+       "sources": [
+        "sd_dfcp_sl_planner.js#commitPlanningChanges",
+        "lib/planner_commit_processor.js#applyChanges"
+       ],
+       "testIds": [
+        "FCP-RTX-001"
+       ]
       },
       {
        "id": "BR-DEP-001",
@@ -724,11 +731,14 @@ define([], function () {
        "evidence": "sd_dfcp_ue_wo_planning.syncExistingPlanningRecords statusTable; sd_dfcp_ss_plan_delayed.execute.",
        "sources": [
         "sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords",
-        "sd_dfcp_ss_plan_delayed.js#execute"
+        "sd_dfcp_ss_plan_delayed.js#execute",
+        "sd_dfcp_ue_wo_planning.js#afterSubmit"
        ],
        "testIds": [
         "FCP-DI-006",
-        "FCP-WOC-002"
+        "FCP-WOC-002",
+        "FCP-RTX-010",
+        "FCP-RTX-011"
        ]
       },
       {
@@ -764,7 +774,8 @@ define([], function () {
        "testIds": [
         "FCP-DI-008",
         "FCP-PLN-001",
-        "FCP-INT-002"
+        "FCP-INT-002",
+        "FCP-RTX-020"
        ]
       },
       {
@@ -780,7 +791,8 @@ define([], function () {
        ],
        "testIds": [
         "FCP-DI-009",
-        "FCP-PLN-001"
+        "FCP-PLN-001",
+        "FCP-RTX-020"
        ]
       },
       {
@@ -824,7 +836,9 @@ define([], function () {
        "testIds": [
         "FCP-WOC-001",
         "FCP-WOC-002",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010",
+        "FCP-RTX-011"
        ]
       },
       {
@@ -855,10 +869,12 @@ define([], function () {
        "rule": "When a selected machine declares mounted configurations, a configuration not mounted on any selected machine is not offered; a machine with no mounted configurations does not restrict the list. Valid previous selections are kept.",
        "evidence": "client/js/utils.js toolAllowedForSelectedMachines and getMachineProfileIds; client/js/modals.js refreshModalToolAssignments (previouslySelectedToolIds).",
        "sources": [
+        "lib/planner_commit_processor.js#applyChanges",
         "client/js/modals.js#refreshModalToolAssignments",
         "client/js/utils.js#toolAllowedForSelectedMachines"
        ],
        "testIds": [
+        "FCP-RTX-002",
         "FCP-TOOL-002",
         "FCP-TOOL-003",
         "FCP-TOOL-005",
@@ -878,6 +894,54 @@ define([], function () {
        "testIds": [
         "FCP-TOOL-010",
         "FCP-TOOL-011"
+       ]
+      },
+      {
+       "id": "BR-RTX-001",
+       "module": "REAL_TRANSACTIONS",
+       "status": "CONFIRMED_IN_CODE",
+       "rule": "Planning changes made by the planner page are persisted by the planner Suitelet action commit_changes: at most 10 changes are applied synchronously by planner_commit_processor.applyChanges (start/end as wall clock in the user's time zone, assignedMachineIds[0] -> custrecord_sd_dfcp_plan_mach, assignedToolId -> custrecord_sd_dfcp_plan_profile, isNewDowntime creates 'Downtime - <reason>', isDeletedDowntime deletes it); more than 10 are queued as a background job.",
+       "evidence": "sd_dfcp_sl_planner.js commitPlanningChanges; lib/planner_commit_processor.js applyChanges.",
+       "sources": [
+        "sd_dfcp_sl_planner.js#commitPlanningChanges",
+        "lib/planner_commit_processor.js#applyChanges",
+        "client/js/modals.js#refreshModalToolAssignments",
+        "sd_dfcp_ue_default_priority.js#beforeSubmit"
+       ],
+       "testIds": [
+        "FCP-RTX-001",
+        "FCP-RTX-002",
+        "FCP-RTX-020"
+       ]
+      },
+      {
+       "id": "BR-RTX-002",
+       "module": "REAL_TRANSACTIONS",
+       "status": "REQUIRES_VALIDATION",
+       "rule": "When a planning record linked to an operation task is moved through commit_changes, the operation task fields are prepared (opTaskFieldsToUpdate) and logged, but not saved; the result carries operationTaskSkipped / operationTaskSkipReason. Whether the manufacturing operation task must also be updated by the commit has to be confirmed by the product owner.",
+       "evidence": "lib/planner_commit_processor.js applyChanges (operation task write-back section). FCP-RTX-001 reports the commit result fields as evidence.",
+       "sources": [
+        "sd_dfcp_sl_planner.js#commitPlanningChanges",
+        "lib/planner_commit_processor.js#applyChanges"
+       ],
+       "testIds": [
+        "FCP-RTX-001"
+       ]
+      },
+      {
+       "id": "BR-RTX-003",
+       "module": "REAL_TRANSACTIONS",
+       "status": "CONFIRMED_IN_CODE",
+       "rule": "Creating a work order completion queues customscript_sd_dfcp_ss_plan_delayed for the work order (afterSubmit, CREATE only), which syncs the planning records from the operation tasks: status COMPLETE -> Completed, PROGRESS/START -> In Progress, NOTSTART -> Not Started, plus dates, setup/run times and work center. Deleting a completion does not trigger the sync.",
+       "evidence": "sd_dfcp_ue_wo_planning.js afterSubmit (WORK_ORDER_COMPLETION branch) and syncExistingPlanningRecords (statusTable).",
+       "sources": [
+        "sd_dfcp_ue_wo_planning.js#afterSubmit",
+        "sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords"
+       ],
+       "testIds": [
+        "FCP-RTX-010",
+        "FCP-RTX-011",
+        "FCP-RTX-012"
        ]
       }
      ]

@@ -25,7 +25,10 @@ define([], function () {
        "testIds": [
         "FCP-DI-007",
         "FCP-WOC-001",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010",
+        "FCP-RTX-011",
+        "FCP-RTX-012"
        ],
        "coverageStatus": "COVERED_PENDING_NETSUITE"
       },
@@ -45,7 +48,10 @@ define([], function () {
         "FCP-DI-007",
         "FCP-WOC-001",
         "FCP-WOC-002",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010",
+        "FCP-RTX-011",
+        "FCP-RTX-012"
        ],
        "coverageStatus": "COVERED_PENDING_NETSUITE"
       },
@@ -128,7 +134,8 @@ define([], function () {
         "FCP-DI-004",
         "FCP-DI-006",
         "FCP-WOC-002",
-        "FCP-WOC-010"
+        "FCP-WOC-010",
+        "FCP-RTX-010"
        ],
        "coverageStatus": "COVERED_PENDING_NETSUITE"
       },
@@ -178,7 +185,8 @@ define([], function () {
        ],
        "testIds": [
         "FCP-DI-009",
-        "FCP-PLN-001"
+        "FCP-PLN-001",
+        "FCP-RTX-020"
        ],
        "coverageStatus": "COVERED_PENDING_NETSUITE"
       },
@@ -292,7 +300,8 @@ define([], function () {
         "BR-COM-004"
        ],
        "testIds": [
-        "FCP-COM-001"
+        "FCP-COM-001",
+        "FCP-RTX-001"
        ],
        "coverageStatus": "COVERED"
       },
@@ -343,7 +352,10 @@ define([], function () {
        ],
        "testIds": [
         "FCP-DI-002",
-        "FCP-PLN-001"
+        "FCP-PLN-001",
+        "FCP-RTX-001",
+        "FCP-RTX-002",
+        "FCP-RTX-020"
        ],
        "coverageStatus": "COVERED_PENDING_NETSUITE"
       },
@@ -1341,6 +1353,7 @@ define([], function () {
         "BR-TOOL-002"
        ],
        "testIds": [
+        "FCP-RTX-002",
         "FCP-TOOL-001",
         "FCP-TOOL-002",
         "FCP-TOOL-003",
@@ -1398,6 +1411,46 @@ define([], function () {
         "FCP-TOOL-010",
         "FCP-TOOL-011",
         "FCP-TOOL-012"
+       ],
+       "coverageStatus": "COVERED_PENDING_NETSUITE"
+      },
+      {
+       "featureId": "F-RTX-001",
+       "module": "REAL_TRANSACTIONS",
+       "featureName": "Planner commit of planning changes (commit_changes)",
+       "sourceFile": "sd_dfcp_sl_planner.js",
+       "functionName": "commitPlanningChanges",
+       "executionContext": "SERVER_SUITELET",
+       "riskLevel": "CRITICAL",
+       "businessRules": [
+        "BR-RTX-001",
+        "BR-COM-004"
+       ],
+       "testIds": [
+        "FCP-COM-001",
+        "FCP-RTX-001"
+       ],
+       "coverageStatus": "COVERED"
+      },
+      {
+       "featureId": "F-RTX-002",
+       "module": "REAL_TRANSACTIONS",
+       "featureName": "Planning sync after a work order completion",
+       "sourceFile": "sd_dfcp_ue_wo_planning.js",
+       "functionName": "syncExistingPlanningRecords",
+       "executionContext": "SERVER_USER_EVENT",
+       "riskLevel": "CRITICAL",
+       "businessRules": [
+        "BR-RTX-003",
+        "BR-WOC-001"
+       ],
+       "testIds": [
+        "FCP-DI-003",
+        "FCP-DI-004",
+        "FCP-DI-006",
+        "FCP-WOC-002",
+        "FCP-WOC-010",
+        "FCP-RTX-010"
        ],
        "coverageStatus": "COVERED_PENDING_NETSUITE"
       }

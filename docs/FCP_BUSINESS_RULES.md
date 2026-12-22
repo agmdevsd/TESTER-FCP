@@ -6,9 +6,9 @@ Status values: **CONFIRMED_IN_CODE** (behaviour read in the FCP code), **DOCUMEN
 
 | Status | Count |
 |---|---|
-| CONFIRMED_IN_CODE | 51 |
+| CONFIRMED_IN_CODE | 53 |
 | DOCUMENTATION_CONFLICT | 2 |
-| REQUIRES_VALIDATION | 5 |
+| REQUIRES_VALIDATION | 6 |
 
 ## BOOKED_HOURS
 
@@ -63,8 +63,8 @@ Work center capacity = min(machine resources, labor resources) x daily hours, wh
 The commit queue rejects anything that is not a non-empty array of valid planning changes before any write.
 
 - Evidence: planner_commit_jobs.enqueue throws 'Expected a non-empty array of valid planning changes'.
-- Sources: `lib/planner_commit_jobs.js#enqueue`, `sd_dfcp_sl_planner.js#commitPlanningChanges`
-- Tests: FCP-COM-001
+- Sources: `lib/planner_commit_jobs.js#enqueue`, `sd_dfcp_sl_planner.js#commitPlanningChanges`, `lib/planner_commit_processor.js#applyChanges`
+- Tests: FCP-COM-001, FCP-RTX-001
 
 ### BR-COM-002 (CONFIRMED_IN_CODE)
 
@@ -87,8 +87,8 @@ Work order dates are written back only when the WO status label (text after the 
 A commit with more than 10 changes is queued as a background job; 10 or fewer are applied synchronously.
 
 - Evidence: sd_dfcp_sl_planner.commitPlanningChanges: if (changes.length > 10) enqueue.
-- Sources: (none referenced by a test)
-- Tests: **none (not covered)**
+- Sources: `sd_dfcp_sl_planner.js#commitPlanningChanges`, `lib/planner_commit_processor.js#applyChanges`
+- Tests: FCP-RTX-001
 
 
 ## CONFIGURATION
@@ -348,8 +348,8 @@ Planning work order and sequence match the manufacturing operation task.
 Planning status follows the operation status: COMPLETE -> Completed, START/PROGRESS -> In Progress, NOTSTART -> Not Started.
 
 - Evidence: sd_dfcp_ue_wo_planning.syncExistingPlanningRecords statusTable; sd_dfcp_ss_plan_delayed.execute.
-- Sources: `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`, `sd_dfcp_ss_plan_delayed.js#execute`
-- Tests: FCP-DI-006, FCP-WOC-002
+- Sources: `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`, `sd_dfcp_ss_plan_delayed.js#execute`, `sd_dfcp_ue_wo_planning.js#afterSubmit`
+- Tests: FCP-DI-006, FCP-WOC-002, FCP-RTX-010, FCP-RTX-011
 
 ### BR-PLN-007 (CONFIRMED_IN_CODE)
 
@@ -365,7 +365,7 @@ A downtime record is a planning record whose name starts with 'Downtime' and has
 
 - Evidence: sd_dfcp_sl_planner.getPlanningData; planner_commit_processor.applyChanges / deleteDowntimeRecord.
 - Sources: `sd_dfcp_sl_planner.js#getPlanningData`, `lib/planner_commit_processor.js#deleteDowntimeRecord`, `sd_dfcp_ue_default_priority.js#beforeSubmit`, `lib/planner_commit_processor.js#applyChanges`, `client/js/api.js#loadOperationTasks`
-- Tests: FCP-DI-008, FCP-PLN-001, FCP-INT-002
+- Tests: FCP-DI-008, FCP-PLN-001, FCP-INT-002, FCP-RTX-020
 
 ### BR-PLN-009 (CONFIRMED_IN_CODE)
 
@@ -373,7 +373,7 @@ On create, a planning record with a work center gets priority = MAX(priority of 
 
 - Evidence: sd_dfcp_ue_default_priority.beforeSubmit (CREATE only); sd_dfcp_mr_seed_priorities.map.
 - Sources: `sd_dfcp_ue_default_priority.js#beforeSubmit`, `sd_dfcp_mr_seed_priorities.js#map`, `lib/planner_commit_processor.js#applyChanges`
-- Tests: FCP-DI-009, FCP-PLN-001
+- Tests: FCP-DI-009, FCP-PLN-001, FCP-RTX-020
 
 ### BR-PLN-010 (REQUIRES_VALIDATION)
 
@@ -400,6 +400,33 @@ Event filtering: the WO user event acts on CREATE and EDIT, the WOC user event o
 - Tests: **none (not covered)**
 
 
+## REAL_TRANSACTIONS
+
+### BR-RTX-001 (CONFIRMED_IN_CODE)
+
+Planning changes made by the planner page are persisted by the planner Suitelet action commit_changes: at most 10 changes are applied synchronously by planner_commit_processor.applyChanges (start/end as wall clock in the user's time zone, assignedMachineIds[0] -> custrecord_sd_dfcp_plan_mach, assignedToolId -> custrecord_sd_dfcp_plan_profile, isNewDowntime creates 'Downtime - <reason>', isDeletedDowntime deletes it); more than 10 are queued as a background job.
+
+- Evidence: sd_dfcp_sl_planner.js commitPlanningChanges; lib/planner_commit_processor.js applyChanges.
+- Sources: `sd_dfcp_sl_planner.js#commitPlanningChanges`, `lib/planner_commit_processor.js#applyChanges`, `client/js/modals.js#refreshModalToolAssignments`, `sd_dfcp_ue_default_priority.js#beforeSubmit`
+- Tests: FCP-RTX-001, FCP-RTX-002, FCP-RTX-020
+
+### BR-RTX-002 (REQUIRES_VALIDATION)
+
+When a planning record linked to an operation task is moved through commit_changes, the operation task fields are prepared (opTaskFieldsToUpdate) and logged, but not saved; the result carries operationTaskSkipped / operationTaskSkipReason. Whether the manufacturing operation task must also be updated by the commit has to be confirmed by the product owner.
+
+- Evidence: lib/planner_commit_processor.js applyChanges (operation task write-back section). FCP-RTX-001 reports the commit result fields as evidence.
+- Sources: `sd_dfcp_sl_planner.js#commitPlanningChanges`, `lib/planner_commit_processor.js#applyChanges`
+- Tests: FCP-RTX-001
+
+### BR-RTX-003 (CONFIRMED_IN_CODE)
+
+Creating a work order completion queues customscript_sd_dfcp_ss_plan_delayed for the work order (afterSubmit, CREATE only), which syncs the planning records from the operation tasks: status COMPLETE -> Completed, PROGRESS/START -> In Progress, NOTSTART -> Not Started, plus dates, setup/run times and work center. Deleting a completion does not trigger the sync.
+
+- Evidence: sd_dfcp_ue_wo_planning.js afterSubmit (WORK_ORDER_COMPLETION branch) and syncExistingPlanningRecords (statusTable).
+- Sources: `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`
+- Tests: FCP-RTX-010, FCP-RTX-011, FCP-RTX-012
+
+
 ## TOOL_ASSIGNMENT
 
 ### BR-TOOL-001 (REQUIRES_VALIDATION)
@@ -415,8 +442,8 @@ With machines selected under Machine Assignment, Tool Assignment lists the confi
 When a selected machine declares mounted configurations, a configuration not mounted on any selected machine is not offered; a machine with no mounted configurations does not restrict the list. Valid previous selections are kept.
 
 - Evidence: client/js/utils.js toolAllowedForSelectedMachines and getMachineProfileIds; client/js/modals.js refreshModalToolAssignments (previouslySelectedToolIds).
-- Sources: `client/js/modals.js#refreshModalToolAssignments`, `client/js/utils.js#toolAllowedForSelectedMachines`
-- Tests: FCP-TOOL-002, FCP-TOOL-003, FCP-TOOL-005, FCP-TOOL-006
+- Sources: `lib/planner_commit_processor.js#applyChanges`, `client/js/modals.js#refreshModalToolAssignments`, `client/js/utils.js#toolAllowedForSelectedMachines`
+- Tests: FCP-RTX-002, FCP-TOOL-002, FCP-TOOL-003, FCP-TOOL-005, FCP-TOOL-006
 
 ### BR-TOOL-003 (CONFIRMED_IN_CODE)
 
@@ -510,5 +537,5 @@ A work order completion (CREATE) queues sd_dfcp_ss_plan_delayed, which syncs the
 
 - Evidence: sd_dfcp_ue_wo_planning.afterSubmit (WORK_ORDER_COMPLETION branch) deployed as customdeploy_sd_dfcp_ue_woc_planning; the FCP CHANGELOG names customdeploy_sd_ue_manufac_op.
 - Sources: `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ss_plan_delayed.js#execute`, `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`
-- Tests: FCP-WOC-001, FCP-WOC-002, FCP-WOC-010
+- Tests: FCP-WOC-001, FCP-WOC-002, FCP-WOC-010, FCP-RTX-010, FCP-RTX-011
 

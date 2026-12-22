@@ -20,35 +20,36 @@ A feature is **COVERED** when at least one implemented test that runs locally (J
 | OPTIMIZER | 7 | 7 | 0 | 0 | 0 |
 | PENDING_CHANGES | 5 | 3 | 0 | 2 | 0 |
 | PLANNING_RECORDS | 10 | 0 | 6 | 4 | 0 |
+| REAL_TRANSACTIONS | 2 | 1 | 1 | 0 | 0 |
 | TOOL_ASSIGNMENT | 4 | 3 | 1 | 0 | 0 |
 | USER_INTERFACE | 7 | 0 | 2 | 5 | 0 |
 | WORK_CALENDARS | 9 | 7 | 1 | 1 | 0 |
 | WORK_ORDERS | 4 | 0 | 4 | 0 | 0 |
-| **Total** | 85 | 39 | 21 | 24 | 1 |
+| **Total** | 87 | 40 | 22 | 24 | 1 |
 
 ## Features
 
 | Feature | Module | Name | Source | Risk | Coverage | Tests |
 |---|---|---|---|---|---|---|
-| F-WO-001 | WORK_ORDERS | Queue planning sync on work order create/edit | `sd_dfcp_ue_wo_planning.js#afterSubmit` | HIGH | COVERED_PENDING_NETSUITE | FCP-DI-007, FCP-WOC-001, FCP-WOC-010 |
-| F-WO-002 | WORK_ORDERS | Queue planning sync on work order completion | `sd_dfcp_ue_wo_planning.js#afterSubmit` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-007, FCP-WOC-001, FCP-WOC-002, FCP-WOC-010 |
+| F-WO-001 | WORK_ORDERS | Queue planning sync on work order create/edit | `sd_dfcp_ue_wo_planning.js#afterSubmit` | HIGH | COVERED_PENDING_NETSUITE | FCP-DI-007, FCP-WOC-001, FCP-WOC-010, FCP-RTX-010, FCP-RTX-011, FCP-RTX-012 |
+| F-WO-002 | WORK_ORDERS | Queue planning sync on work order completion | `sd_dfcp_ue_wo_planning.js#afterSubmit` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-007, FCP-WOC-001, FCP-WOC-002, FCP-WOC-010, FCP-RTX-010, FCP-RTX-011, FCP-RTX-012 |
 | F-WO-003 | WORK_ORDERS | Delayed planning sync for one work order | `sd_dfcp_ss_plan_delayed.js#execute` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-007, FCP-WOC-001, FCP-WOC-002 |
 | F-WO-004 | WORK_ORDERS | Read work order operation tasks | `sd_dfcp_ue_wo_planning.js#getWorkOrderOperationTasks` | MEDIUM | COVERED_PENDING_NETSUITE | FCP-WO-001, FCP-WO-002 |
 | F-PLN-001 | PLANNING_RECORDS | Create planning record for an operation | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` | HIGH | COVERED_PENDING_NETSUITE | FCP-DEP-010, FCP-DI-002, FCP-DI-003, FCP-DI-005, FCP-PLN-003 |
-| F-PLN-002 | PLANNING_RECORDS | Sync existing planning records (dates, hours, status) | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-003, FCP-DI-004, FCP-DI-006, FCP-WOC-002, FCP-WOC-010 |
+| F-PLN-002 | PLANNING_RECORDS | Sync existing planning records (dates, hours, status) | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-003, FCP-DI-004, FCP-DI-006, FCP-WOC-002, FCP-WOC-010, FCP-RTX-010 |
 | F-PLN-003 | PLANNING_RECORDS | Remove orphaned planning records | `sd_dfcp_ue_wo_planning.js#removeOrphanedPlanningRecords` | HIGH | COVERED_PENDING_NETSUITE | FCP-DI-004 |
 | F-PLN-004 | PLANNING_RECORDS | Avoid duplicate planning records | `sd_dfcp_ue_wo_planning.js#getExistingPlanningTaskIds` | HIGH | COVERED_PENDING_NETSUITE | FCP-DI-001 |
-| F-PLN-005 | PLANNING_RECORDS | Default priority on planning record create | `sd_dfcp_ue_default_priority.js#beforeSubmit` | MEDIUM | COVERED_PENDING_NETSUITE | FCP-DI-009, FCP-PLN-001 |
+| F-PLN-005 | PLANNING_RECORDS | Default priority on planning record create | `sd_dfcp_ue_default_priority.js#beforeSubmit` | MEDIUM | COVERED_PENDING_NETSUITE | FCP-DI-009, FCP-PLN-001, FCP-RTX-020 |
 | F-PLN-006 | PLANNING_RECORDS | Seed priorities for existing records | `sd_dfcp_mr_seed_priorities.js#map` | LOW | COVERED_PENDING_NETSUITE | FCP-DI-009 |
 | F-PLN-007 | PLANNING_RECORDS | Propagate planning record edit to operation task and work order | `sd_dfcp_ue_update_plan_rec.js#afterSubmit` | HIGH | NOT_COVERED |  |
 | F-PLN-008 | PLANNING_RECORDS | Shift labels derived on planning record edit | `sd_dfcp_ue_update_plan_rec.js#updatePlanningShifts` | MEDIUM | NOT_COVERED |  |
 | F-PLN-009 | PLANNING_RECORDS | Planning record client script (field changed) | `sd_dfcp_cs_war_pl.js#fieldChanged` | LOW | NOT_COVERED |  |
 | F-SL-001 | INTEGRATION | Planner action get_work_centers | `sd_dfcp_sl_planner.js#getActiveWorkCenters` | HIGH | COVERED_PENDING_NETSUITE | FCP-CAL-020, FCP-DI-010, FCP-INT-001, FCP-INT-004 |
 | F-SL-002 | INTEGRATION | Planner action get_planning_data | `sd_dfcp_sl_planner.js#getPlanningData` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-008, FCP-PLN-002, FCP-INT-002, FCP-INT-004 |
-| F-SL-003 | COMMIT | Planner action commit_changes | `sd_dfcp_sl_planner.js#commitPlanningChanges` | CRITICAL | COVERED | FCP-COM-001 |
+| F-SL-003 | COMMIT | Planner action commit_changes | `sd_dfcp_sl_planner.js#commitPlanningChanges` | CRITICAL | COVERED | FCP-COM-001, FCP-RTX-001 |
 | F-SL-004 | COMMIT | Planner action commit_status | `lib/planner_commit_jobs.js#status` | LOW | COVERED | FCP-COM-002 |
 | F-SL-005 | COMMIT | Enqueue commit job | `lib/planner_commit_jobs.js#enqueue` | HIGH | COVERED | FCP-COM-001 |
-| F-SL-006 | COMMIT | Apply planning changes (dates, WO write-back, downtime) | `lib/planner_commit_processor.js#applyChanges` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-002, FCP-PLN-001 |
+| F-SL-006 | COMMIT | Apply planning changes (dates, WO write-back, downtime) | `lib/planner_commit_processor.js#applyChanges` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-002, FCP-PLN-001, FCP-RTX-001, FCP-RTX-002, FCP-RTX-020 |
 | F-SL-007 | COMMIT | Work order write-back status check | `lib/planner_commit_processor.js#isWriteBackStatus` | HIGH | COVERED | FCP-COM-003 |
 | F-SL-008 | COMMIT | Delete downtime record | `lib/planner_commit_processor.js#deleteDowntimeRecord` | MEDIUM | COVERED_PENDING_NETSUITE | FCP-DI-008 |
 | F-SL-009 | COMMIT | Background commit and lag sync | `sd_dfcp_mr_lag_sync.js#map` | HIGH | NOT_COVERED |  |
@@ -111,10 +112,12 @@ A feature is **COVERED** when at least one implemented test that runs locally (J
 | F-ATP-001 | ATP | ATP check line / check all | `lib/atp_engine.js#checkLine` | HIGH | NOT_COVERED |  |
 | F-ATP-002 | ATP | ATP reserve / release capacity | `lib/atp_engine.js#reserveLineData` | HIGH | NOT_COVERED |  |
 | F-ATP-003 | ATP | ATP client script on sales transactions | `sd_dfcp_cs_atp.js#REQUIRES_VALIDATION` | MEDIUM | NOT_COVERED |  |
-| F-TOOL-001 | TOOL_ASSIGNMENT | Tool Assignment list in the task details modal | `client/js/modals.js#refreshModalToolAssignments` | HIGH | COVERED | FCP-TOOL-001, FCP-TOOL-002, FCP-TOOL-003, FCP-TOOL-004, FCP-TOOL-005, FCP-TOOL-006 |
+| F-TOOL-001 | TOOL_ASSIGNMENT | Tool Assignment list in the task details modal | `client/js/modals.js#refreshModalToolAssignments` | HIGH | COVERED | FCP-RTX-002, FCP-TOOL-001, FCP-TOOL-002, FCP-TOOL-003, FCP-TOOL-004, FCP-TOOL-005, FCP-TOOL-006 |
 | F-TOOL-002 | TOOL_ASSIGNMENT | Tool allowed for the selected machines (mounted configurations) | `client/js/utils.js#toolAllowedForSelectedMachines` | MEDIUM | COVERED | FCP-TOOL-002, FCP-TOOL-003 |
 | F-TOOL-003 | TOOL_ASSIGNMENT | Compatible tools from routing requirements | `client/js/utils.js#getCompatibleToolsForTask` | MEDIUM | COVERED | FCP-TOOL-001 |
 | F-TOOL-004 | TOOL_ASSIGNMENT | Planner action get_resources (machines, mounted configurations) | `sd_dfcp_sl_planner.js#getResources` | HIGH | COVERED_PENDING_NETSUITE | FCP-TOOL-010, FCP-TOOL-011, FCP-TOOL-012 |
+| F-RTX-001 | REAL_TRANSACTIONS | Planner commit of planning changes (commit_changes) | `sd_dfcp_sl_planner.js#commitPlanningChanges` | CRITICAL | COVERED | FCP-COM-001, FCP-RTX-001 |
+| F-RTX-002 | REAL_TRANSACTIONS | Planning sync after a work order completion | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` | CRITICAL | COVERED_PENDING_NETSUITE | FCP-DI-003, FCP-DI-004, FCP-DI-006, FCP-WOC-002, FCP-WOC-010, FCP-RTX-010 |
 
 ## Gaps by risk
 
@@ -125,7 +128,6 @@ A feature is **COVERED** when at least one implemented test that runs locally (J
 
 ## Business rules without tests
 
-- BR-COM-004: A commit with more than 10 changes is queued as a background job; 10 or fewer are applied synchronously.
 - BR-PLN-010: On planning record EDIT, shift labels (Day Shift / Night Shift) are derived from hardcoded hours 06-17 and 18-05, not from the work calendar.
 - BR-PLN-011: Sync updates a planning record only when start or end differ by at least 60 s, setup or run differ by more than 0.001, or the mapped status differs.
 - BR-PLN-012: Event filtering: the WO user event acts on CREATE and EDIT, the WOC user event on CREATE only, the default-priority UE on CREATE only, and the planning-record update UE on EDIT only.

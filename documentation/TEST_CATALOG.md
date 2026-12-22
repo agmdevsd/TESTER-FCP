@@ -7,10 +7,10 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 | Context | Tests |
 |---|---|
 | SHARED | 27 |
-| SERVER | 29 |
+| SERVER | 35 |
 | EXTERNAL_NODE | 45 |
 | BROWSER | 5 |
-| **Total** | 106 |
+| **Total** | 112 |
 
 ## ATP
 
@@ -40,16 +40,16 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 
 | Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
 |---|---|---|---|---|---|---|---|---|
-| FCP-DI-001 | No duplicate planning records for one manufacturing task | CRITICAL | DATA_INTEGRITY, SMOKE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-001 | `sd_dfcp_ue_wo_planning.js#getExistingPlanningTaskIds`, `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations` |
-| FCP-DI-002 | Planning end date/time is not before the start | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-002 | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation`, `lib/planner_commit_processor.js#applyChanges` |
-| FCP-DI-003 | No negative setup, run or expected hours | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-003 | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`, `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
-| FCP-DI-004 | Orphan planning records exist only when In Progress or Completed | HIGH | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-004 | `sd_dfcp_ue_wo_planning.js#removeOrphanedPlanningRecords`, `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` |
-| FCP-DI-005 | Planning work order and sequence match the manufacturing task | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-001, BR-PLN-005 | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
-| FCP-DI-006 | Planning status follows the operation task status | CRITICAL | DATA_INTEGRITY, BUSINESS_RULE, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-006 | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` |
-| FCP-DI-007 | Recent work order operations all have a planning record | HIGH | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-007 | `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations`, `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ss_plan_delayed.js#execute` |
-| FCP-DI-008 | Downtime records have a work center and a positive time window | MEDIUM | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-008 | `sd_dfcp_sl_planner.js#getPlanningData`, `lib/planner_commit_processor.js#deleteDowntimeRecord` |
-| FCP-DI-009 | Planning records with a work center have a priority | LOW | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-009 | `sd_dfcp_ue_default_priority.js#beforeSubmit`, `sd_dfcp_mr_seed_priorities.js#map` |
-| FCP-DI-010 | Planning work centers exist and are active manufacturing work centers | MEDIUM | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-CAP-001 | `sd_dfcp_sl_planner.js#getActiveWorkCenters` |
+| FCP-DI-001 | No duplicate planning records for one manufacturing task | CRITICAL | DATA_INTEGRITY, SMOKE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-001 | `sd_dfcp_ue_wo_planning.js#getExistingPlanningTaskIds`, `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations` |
+| FCP-DI-002 | Planning end date/time is not before the start | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-002 | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation`, `lib/planner_commit_processor.js#applyChanges` |
+| FCP-DI-003 | No negative setup, run or expected hours | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-003 | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`, `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
+| FCP-DI-004 | Orphan planning records exist only when In Progress or Completed | HIGH | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-004 | `sd_dfcp_ue_wo_planning.js#removeOrphanedPlanningRecords`, `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` |
+| FCP-DI-005 | Planning work order and sequence match the manufacturing task | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-001, BR-PLN-005 | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
+| FCP-DI-006 | Planning status follows the operation task status | CRITICAL | DATA_INTEGRITY, BUSINESS_RULE, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-006 | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` |
+| FCP-DI-007 | Recent work order operations all have a planning record | HIGH | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-007 | `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations`, `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ss_plan_delayed.js#execute` |
+| FCP-DI-008 | Downtime records have a work center and a positive time window | MEDIUM | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-008 | `sd_dfcp_sl_planner.js#getPlanningData`, `lib/planner_commit_processor.js#deleteDowntimeRecord` |
+| FCP-DI-009 | Planning records with a work center have a priority | LOW | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-009 | `sd_dfcp_ue_default_priority.js#beforeSubmit`, `sd_dfcp_mr_seed_priorities.js#map` |
+| FCP-DI-010 | Planning work centers exist and are active manufacturing work centers | MEDIUM | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-CAP-001 | `sd_dfcp_sl_planner.js#getActiveWorkCenters` |
 
 ## DEPENDENCIES
 
@@ -60,7 +60,7 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 | FCP-DEP-003 | Idle time on a night shift that crosses midnight | HIGH | UNIT, BUSINESS_RULE, REGRESSION | SHARED | any | yes | BR-DEP-003, BR-CAL-004 | `lib/shift_idle_minutes.js#computeShiftAwareIdleMinutes`, `lib/shift_idle_minutes.js#getShiftAwareDayHours`, `lib/gap_lag_sync.js#computeIdleGapMinutes` |
 | FCP-DEP-004 | Lag sublist update decision | MEDIUM | UNIT, BUSINESS_RULE | SHARED | any | yes | BR-DEP-004 | `lib/gap_lag_sync.js#lagValuesNeedUpdate`, `lib/gap_lag_sync.js#isTimeLagType`, `lib/gap_lag_sync.js#isTimeLagLabel` |
 | FCP-DEP-005 | Fallback plan date parser accepts only M/D/YYYY H:mm:ss | MEDIUM | UNIT, BUSINESS_RULE | SHARED | any | yes | BR-DEP-006 | `lib/gap_lag_sync.js#parsePlanDateTime`, `lib/gap_lag_sync.js#computeIdleGapMinutes` |
-| FCP-DEP-010 | Planning predecessor links have no cycles and point to a lower sequence | HIGH | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-DEP-002, BR-DEP-005 | `lib/gap_lag_sync.js#buildGapSyncPairs`, `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
+| FCP-DEP-010 | Planning predecessor links have no cycles and point to a lower sequence | HIGH | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-DEP-002, BR-DEP-005 | `lib/gap_lag_sync.js#buildGapSyncPairs`, `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
 | FCP-DEPC-001 | Moving a predecessor later pushes successors (multi-level) | CRITICAL | INTEGRATION, REGRESSION | EXTERNAL_NODE | any | yes | BR-DEP-001, BR-DEP-007 | `client/js/scheduling.js#cascadeDependencyUpdates`, `client/js/scheduling.js#getPushOnlyCascadePlacement` |
 | FCP-DEPC-002 | Moving a predecessor earlier does not pull successors | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-DEP-007 | `client/js/scheduling.js#cascadeDependencyUpdates` |
 | FCP-DEPC-003 | Circular predecessor chains terminate without duplicate moves | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-DEP-005 | `client/js/scheduling.js#cascadeDependencyUpdates` |
@@ -80,7 +80,7 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 |---|---|---|---|---|---|---|---|---|
 | FCP-FLT-001 | Default filter definitions resolve to catalog entries with task attributes | HIGH | UNIT, BUSINESS_RULE, SMOKE | SHARED | any | yes | BR-FLT-001 | `lib/filter_catalog.js#getDefaultDefs`, `lib/filter_catalog.js#hydrateDefault` |
 | FCP-FLT-002 | Filter plumbing lookup maps a task attribute back to its catalog key | MEDIUM | UNIT | SHARED | any | yes |  | `lib/filter_catalog.js#getCatalogKeyForPlumbing`, `lib/filter_catalog.js#textAttrFor` |
-| FCP-FLT-010 | Active filter definitions are unique and complete | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-FLT-002 | `sd_dfcp_sl_planner.js#loadActiveFilterDefs`, `client/js/filters.js#getFilteredTasks` |
+| FCP-FLT-010 | Active filter definitions are unique and complete | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-FLT-002 | `sd_dfcp_sl_planner.js#loadActiveFilterDefs`, `client/js/filters.js#getFilteredTasks` |
 | FCP-FLT-101 | Each filter alone selects the matching tasks | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-FLT-002 | `client/js/filters.js#getFilteredTasks` |
 | FCP-FLT-102 | Combined filters intersect; multi-select is a union | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-FLT-002 | `client/js/filters.js#getFilteredTasks` |
 | FCP-FLT-103 | Empty values do not filter; reset restores all tasks | MEDIUM | INTEGRATION | EXTERNAL_NODE | any | yes | BR-FLT-002 | `client/js/filters.js#getFilteredTasks` |
@@ -98,10 +98,10 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 
 | Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
 |---|---|---|---|---|---|---|---|---|
-| FCP-INT-001 | get_work_centers contract and capacity = min(machine, labor) x daily hours | CRITICAL | INTEGRATION, SMOKE, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-CAP-001 | `sd_dfcp_sl_planner.js#getActiveWorkCenters` |
-| FCP-INT-002 | get_planning_data contract for the next 30 days | CRITICAL | INTEGRATION, SMOKE, PERFORMANCE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-008 | `sd_dfcp_sl_planner.js#getPlanningData`, `client/js/api.js#loadOperationTasks` |
-| FCP-INT-003 | Active filter definitions target task attributes present in planning data | HIGH | INTEGRATION, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-FLT-001 | `sd_dfcp_sl_planner.js#getFilterDefinitionsAction`, `client/js/filters.js#getFilteredTasks` |
-| FCP-INT-004 | Planning tasks reference work centers returned by get_work_centers | MEDIUM | INTEGRATION, DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-CAP-001 | `sd_dfcp_sl_planner.js#getActiveWorkCenters`, `sd_dfcp_sl_planner.js#getPlanningData` |
+| FCP-INT-001 | get_work_centers contract and capacity = min(machine, labor) x daily hours | CRITICAL | INTEGRATION, SMOKE, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-CAP-001 | `sd_dfcp_sl_planner.js#getActiveWorkCenters` |
+| FCP-INT-002 | get_planning_data contract for the next 30 days | CRITICAL | INTEGRATION, SMOKE, PERFORMANCE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-008 | `sd_dfcp_sl_planner.js#getPlanningData`, `client/js/api.js#loadOperationTasks` |
+| FCP-INT-003 | Active filter definitions target task attributes present in planning data | HIGH | INTEGRATION, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-FLT-001 | `sd_dfcp_sl_planner.js#getFilterDefinitionsAction`, `client/js/filters.js#getFilteredTasks` |
+| FCP-INT-004 | Planning tasks reference work centers returned by get_work_centers | MEDIUM | INTEGRATION, DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-CAP-001 | `sd_dfcp_sl_planner.js#getActiveWorkCenters`, `sd_dfcp_sl_planner.js#getPlanningData` |
 
 ## OPTIMIZER
 
@@ -145,16 +145,27 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 | Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
 |---|---|---|---|---|---|---|---|---|
 | FCP-PLN-001 | Downtime planning record: create, default priority = max + 1, delete | HIGH | INTEGRATION, BUSINESS_RULE | SERVER | SANDBOX_WRITE | **no** | BR-PLN-009, BR-PLN-008 | `sd_dfcp_ue_default_priority.js#beforeSubmit`, `lib/planner_commit_processor.js#applyChanges` |
-| FCP-PLN-002 | Planning records reference existing work orders | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-001 | `sd_dfcp_sl_planner.js#getPlanningData` |
-| FCP-PLN-003 | Predecessor references point to a task of the same work order | MEDIUM | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-DEP-002 | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
+| FCP-PLN-002 | Planning records reference existing work orders | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-001 | `sd_dfcp_sl_planner.js#getPlanningData` |
+| FCP-PLN-003 | Predecessor references point to a task of the same work order | MEDIUM | DATA_INTEGRITY, BUSINESS_RULE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-DEP-002 | `sd_dfcp_ue_wo_planning.js#createPlanningRecordForOperation` |
+
+## REAL_TRANSACTIONS
+
+| Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
+|---|---|---|---|---|---|---|---|---|
+| FCP-RTX-001 | Real commit: move a planning record and persist its dates | CRITICAL | INTEGRATION, REGRESSION | SERVER | REAL_TRANSACTION | **no** | BR-COM-001, BR-COM-004, BR-RTX-001, BR-RTX-002 | `sd_dfcp_sl_planner.js#commitPlanningChanges`, `lib/planner_commit_processor.js#applyChanges` |
+| FCP-RTX-002 | Real commit: assign machine and tool to a planning record | HIGH | INTEGRATION, REGRESSION | SERVER | REAL_TRANSACTION | **no** | BR-TOOL-002, BR-RTX-001 | `lib/planner_commit_processor.js#applyChanges`, `client/js/modals.js#refreshModalToolAssignments` |
+| FCP-RTX-010 | Real partial work order completion updates the planning status to In Progress | CRITICAL | INTEGRATION, REGRESSION | SERVER | REAL_TRANSACTION | **no** | BR-WOC-001, BR-PLN-006, BR-RTX-003 | `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` |
+| FCP-RTX-011 | Real full completion of an operation updates the planning status to Completed | CRITICAL | INTEGRATION, REGRESSION | SERVER | REAL_TRANSACTION | **no** | BR-WOC-001, BR-PLN-006, BR-RTX-003 | `sd_dfcp_ue_wo_planning.js#afterSubmit` |
+| FCP-RTX-012 | Completion on an operation that is not on the routing is rejected and changes nothing | HIGH | INTEGRATION, BUSINESS_RULE | SERVER | REAL_TRANSACTION | **no** | BR-RTX-003 | `sd_dfcp_ue_wo_planning.js#afterSubmit` |
+| FCP-RTX-020 | Real downtime on a work center: create through commit, default priority, delete | HIGH | INTEGRATION, BUSINESS_RULE | SERVER | REAL_TRANSACTION | **no** | BR-PLN-008, BR-PLN-009, BR-RTX-001 | `lib/planner_commit_processor.js#applyChanges`, `sd_dfcp_ue_default_priority.js#beforeSubmit` |
 
 ## TOOL_ASSIGNMENT
 
 | Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
 |---|---|---|---|---|---|---|---|---|
-| FCP-TOOL-010 | Mounted machine configurations exist and are active | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-TOOL-003 | `sd_dfcp_sl_planner.js#getResources` |
-| FCP-TOOL-011 | get_resources gives the planner the configurations mounted on each machine | HIGH | INTEGRATION, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-TOOL-001, BR-TOOL-003 | `sd_dfcp_sl_planner.js#getResources`, `client/js/utils.js#getMachineProfileIds` |
-| FCP-TOOL-012 | Configured machine/configuration probes are mounted and reach the planner | HIGH | INTEGRATION, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-TOOL-001 | `sd_dfcp_sl_planner.js#getResources` |
+| FCP-TOOL-010 | Mounted machine configurations exist and are active | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-TOOL-003 | `sd_dfcp_sl_planner.js#getResources` |
+| FCP-TOOL-011 | get_resources gives the planner the configurations mounted on each machine | HIGH | INTEGRATION, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-TOOL-001, BR-TOOL-003 | `sd_dfcp_sl_planner.js#getResources`, `client/js/utils.js#getMachineProfileIds` |
+| FCP-TOOL-012 | Configured machine/configuration probes are mounted and reach the planner | HIGH | INTEGRATION, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-TOOL-001 | `sd_dfcp_sl_planner.js#getResources` |
 | FCP-TOOL-001 | Tools mounted on the selected machine are listed when the routing step names no tool | CRITICAL | INTEGRATION, REGRESSION | EXTERNAL_NODE | any | yes | BR-TOOL-001 | `client/js/modals.js#refreshModalToolAssignments`, `client/js/utils.js#getCompatibleToolsForTask`, `client/js/utils.js#getMachineProfileIds` |
 | FCP-TOOL-002 | A routing tool requirement mounted on the selected machine is listed | HIGH | INTEGRATION, REGRESSION | EXTERNAL_NODE | any | yes | BR-TOOL-002 | `client/js/modals.js#refreshModalToolAssignments`, `client/js/utils.js#toolAllowedForSelectedMachines` |
 | FCP-TOOL-003 | Mounted tools are listed and an unmounted routing tool is not offered | HIGH | INTEGRATION, REGRESSION | EXTERNAL_NODE | any | yes | BR-TOOL-001, BR-TOOL-002 | `client/js/modals.js#refreshModalToolAssignments`, `client/js/utils.js#toolAllowedForSelectedMachines` |
@@ -187,8 +198,8 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 | FCP-CAL-009 | Calendar resolution priority: resource calendar first, work center otherwise | HIGH | UNIT, BUSINESS_RULE | SHARED | any | yes | BR-CAL-007 | `client/js/calendar_resolver.js#resolveTaskCalendar` |
 | FCP-CAL-010 | Calendar time zone shifts the absolute window | HIGH | UNIT, BUSINESS_RULE | SHARED | any | yes | BR-CAL-008 | `client/js/calendar_resolver.js#getWorkingIntervals` |
 | FCP-CAL-011 | Work center calendar projection keeps historical defaults | MEDIUM | UNIT, BUSINESS_RULE | SHARED | any | yes | BR-CAL-009 | `lib/work_calendar_reader.js#projectWorkCenterCalendar`, `lib/work_calendar_reader.js#readWorkCalendarData` |
-| FCP-CAL-020 | Every active manufacturing work center has a valid work calendar | HIGH | DATA_INTEGRITY, INTEGRATION | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-CAL-009, BR-CAP-001 | `lib/work_calendar_reader.js#readWorkCalendarData`, `sd_dfcp_sl_planner.js#getActiveWorkCenters` |
-| FCP-CAL-021 | Machine work calendars referenced by active machines are valid | MEDIUM | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-CAL-007 | `lib/work_calendar_reader.js#readWorkCalendarStrict`, `client/js/work_calendar.js#resolveResourceCalendar` |
+| FCP-CAL-020 | Every active manufacturing work center has a valid work calendar | HIGH | DATA_INTEGRITY, INTEGRATION | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-CAL-009, BR-CAP-001 | `lib/work_calendar_reader.js#readWorkCalendarData`, `sd_dfcp_sl_planner.js#getActiveWorkCenters` |
+| FCP-CAL-021 | Machine work calendars referenced by active machines are valid | MEDIUM | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-CAL-007 | `lib/work_calendar_reader.js#readWorkCalendarStrict`, `client/js/work_calendar.js#resolveResourceCalendar` |
 | FCP-CALC-001 | Work center calendar work days and holidays; Mon-Fri fallback | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-CAL-001 | `client/js/utils.js#isWorkDayForWorkCenter`, `client/js/utils.js#isWorkDay` |
 | FCP-CALC-002 | Valid machine calendar wins; otherwise row work center calendar | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-CAL-007 | `client/js/utils.js#isWorkDayForMachine` |
 | FCP-CALC-003 | Work day evaluated in the NetSuite time zone | HIGH | INTEGRATION | EXTERNAL_NODE | any | yes | BR-CAL-008 | `client/js/utils.js#isWorkDayForWorkCenter` |
@@ -197,13 +208,13 @@ Execution context: **SHARED** runs in NetSuite and locally (SIMULATION); **SERVE
 
 | Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
 |---|---|---|---|---|---|---|---|---|
-| FCP-WO-001 | Work order lookup by internal id and by tranid return the same record | MEDIUM | INTEGRATION, SMOKE | SERVER | READ_ONLY, SANDBOX_WRITE | yes |  | `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations` |
-| FCP-WO-002 | Operation tasks and planning records agree per work order | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-001, BR-PLN-007 | `sd_dfcp_ue_wo_planning.js#getWorkOrderOperationTasks`, `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations` |
+| FCP-WO-001 | Work order lookup by internal id and by tranid return the same record | MEDIUM | INTEGRATION, SMOKE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes |  | `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations` |
+| FCP-WO-002 | Operation tasks and planning records agree per work order | HIGH | DATA_INTEGRITY | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-001, BR-PLN-007 | `sd_dfcp_ue_wo_planning.js#getWorkOrderOperationTasks`, `sd_dfcp_ue_wo_planning.js#processWorkOrderOperations` |
 
 ## WO_COMPLETION
 
 | Id | Name | Priority | Types | Context | Modes | Read-only | Rules | Source |
 |---|---|---|---|---|---|---|---|---|
-| FCP-WOC-001 | Dynamic FCP script deployments are present and deployed | CRITICAL | INTEGRATION, SMOKE | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-WOC-001 | `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ss_plan_delayed.js#execute` |
-| FCP-WOC-002 | Recent completions left their completed operations as Completed in planning | HIGH | DATA_INTEGRITY, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE | yes | BR-PLN-006, BR-WOC-001 | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`, `sd_dfcp_ss_plan_delayed.js#execute` |
+| FCP-WOC-001 | Dynamic FCP script deployments are present and deployed | CRITICAL | INTEGRATION, SMOKE | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-WOC-001 | `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ss_plan_delayed.js#execute` |
+| FCP-WOC-002 | Recent completions left their completed operations as Completed in planning | HIGH | DATA_INTEGRITY, REGRESSION | SERVER | READ_ONLY, SANDBOX_WRITE, REAL_TRANSACTION | yes | BR-PLN-006, BR-WOC-001 | `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords`, `sd_dfcp_ss_plan_delayed.js#execute` |
 | FCP-WOC-010 (manual) | Transactional work order completion updates planning (manual procedure) | CRITICAL | INTEGRATION | SERVER | SANDBOX_WRITE | **no** | BR-WOC-001 | `sd_dfcp_ue_wo_planning.js#afterSubmit`, `sd_dfcp_ue_wo_planning.js#syncExistingPlanningRecords` |
